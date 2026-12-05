@@ -46,3 +46,61 @@ objects or the database, can create in `public`, or is a member of `app_owner`
 
 RLS is defense in depth. Each property counts as verified only when its test passes
 (cross-tenant suite in plan R3.5, starting M3).
+
+## Addendum (2026-12-05): project visibility is evaluated once per query
+
+**Context.** The SELECT policies of `issues`, `labels`, `sprints`, `versions` and `project_settings`
+(migrations 0007, 0008, 0011, 0017, 0023) tested `app_can_view_project(project_id)`. The function is
+`STABLE SECURITY DEFINER`, which Postgres cannot inline, so it ran once for every row a query
+touched: about 30 µs per row, roughly 320 ms for a 10,000-issue project
+(`docs/runbooks/performance-baseline.md`).
+
+**Change (migration 0028).** A new `STABLE SECURITY DEFINER` function, `app_visible_project_ids()`,
+returns the projects of the bound org that the caller may view. The five policies now test
+`org_id = app_current_org() AND project_id IN (SELECT app_visible_project_ids())`, which Postgres
+plans as a hashed subplan evaluated once per statement. Policy names, roles (`TO app_rw`) and the
+write policies are unchanged.
+
+**The rule does not change.** The function applies the same rule as `app_can_view_project`
+(org owner or admin, or an active org member who is a member of the project), restricted to the
+bound org, which the policies already required. No org bound gives an empty set (fail closed). It
+is executable by `app_rw` only. `app_can_view_project` is kept as the reference:
+`tests/integration/security/test_project_visibility.py` asserts that both functions return the
+same, explicitly expected, set for owners, org admins and members, project admins, members and
+viewers, removed members, outsiders, unknown users and another org's owner, including archived
+projects, and that the five policies use the new function. The cross-tenant and RLS suites run
+unchanged.
+
+**Trade-off.** Visibility work now scales with the number of projects in the org (once per
+statement) instead of the number of rows read. That suits the expected shape (tens to hundreds of
+projects, thousands of issues each); orgs with many thousands of projects would warrant another look.
+The remaining per-row cost in the read path after this change was in the lookup-table policies;
+see the next addendum.
+
+## Addendum (2026-12-05): org membership is evaluated once per query in lookup-table policies
+
+**Context.** After migration 0028 the issue list and board still spent about 22 of their 35 ms in
+row-level security: the SELECT policies of `priorities`, `issue_types`, `workflow_statuses` and
+`projects` (migration 0006) tested `org_id = app_current_org() AND app_is_org_member(org_id)`, and
+the list and board join `priorities` once per issue, so a 10,000-issue page made about 10,000
+membership checks. Under 10 concurrent readers this saturated Postgres CPU (measured; the API
+process itself was mostly idle; `docs/runbooks/performance-baseline.md`).
+
+**Change (migration 0029).** The four policies now test
+`org_id = app_current_org() AND (SELECT app_is_org_member(app_current_org()))`. The scalar subquery
+has no reference to the row, so Postgres evaluates it once per statement (an InitPlan). Policy
+names, commands and roles (`TO app_rw`) are unchanged; no function or grant changes.
+
+**The rule does not change.** The first condition already limits every visible row to
+`org_id = app_current_org()`, so for any row that can pass, `app_is_org_member(org_id)` and
+`app_is_org_member(app_current_org())` ask the same question. With no org bound, both forms admit
+nothing. `tests/integration/security/test_lookup_membership_once.py` evaluates both expressions
+side by side over two orgs' rows for owners, org admins and members, project admins, members and
+viewers, removed members, outsiders, unknown users, another org's owner, missing org or user
+context and a mismatched org, asserts both equal an explicitly expected set, checks what `app_rw`
+sees through the live policies, and checks the policy text and the helper grants. A schema-only
+dump before and after the migration differs only in these four policies.
+
+**Scope.** Nine more tables use the per-row form (for example `workflows`, `boards`,
+`project_memberships`, `org_memberships`). They were left as they are because no measured hot path
+joins them per issue; the same rewrite applies if one ever does.
