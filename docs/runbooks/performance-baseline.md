@@ -2,7 +2,56 @@
 
 First recorded run: **2026-11-25**, local stack. It answers whether the API meets the latency targets in the plan (read p95 < 300 ms, write p95 < 500 ms) at the assumed scale of up to **10,000 issues per project**.
 
-## Verdict
+## Update 2026-12-05: migrations 0028 and 0029
+
+Two migrations removed per-row security checks from the read path. Both keep exactly the same access rules (ADR 0003 addendum; equivalence tests in `tests/integration/security/`).
+
+- **`0028`** evaluates *project visibility* once per query: the SELECT policies of `issues`, `labels`, `sprints`, `versions` and `project_settings` used `app_can_view_project(project_id)` for every row.
+- **`0029`** evaluates *org membership* once per query in the SELECT policies of the lookup tables `priorities`, `issue_types`, `workflow_statuses` and `projects`: they called `app_is_org_member(org_id)` for every joined row, and the issue list and board join `priorities` once per issue.
+
+### Verdict
+
+Same machine, stack, project (`LOAD`, 10,114 live issues at the start of every batch) and workload (10 readers, 2 writers, 1 minute). Each batch: a freshly started API, one warm-up run (shown, not counted), then 5 measured runs.
+
+| | Target | `0027` (no fix) | `0028` | `0028` + `0029` | Result |
+|---|---|---|---|---|---|
+| Reads p95, median of 5 runs | < 300 ms | 2.21 s (1 run) | **323 ms** | **146 ms** | **pass** |
+| Reads p95, each run | | | 317, 323, 399, 224, 340 | 146, 155, 147, 129, 133 | 5 of 5 under target |
+| Writes p95, each run | < 500 ms | 70 ms | 64, 49, 57, 65, 64 | 63, 63, 55, 61, 66 | pass |
+| Failed requests | < 1% | 0% | 0% in every run | 0% in every run | pass |
+
+Warm-up runs: 212 ms (`0028`), 116 ms (`0029`). With `0028` alone the result straddled the target (1 of 5 runs under 300 ms; an earlier set of runs gave 262, 282, 361, 370 and 373 ms). With `0029` the spread is 129 to 155 ms.
+
+### Individual contributions (database time per statement)
+
+`EXPLAIN ANALYZE` as `app_rw` with the tenant context set, on the statements captured from the running API:
+
+| Statement | `0027` | `0028` | `0029` |
+|---|---|---|---|
+| Issue list (page of 30) | 347 ms | 34 ms | 15 to 18 ms |
+| Board (open issues, capped at 501) | 307 ms | 36 ms | 16 to 18 ms |
+| Search (`login`) | 309 ms | 9 ms | unchanged |
+| Summary: by status / type / priority / unassigned | 329 / 317 / 319 / 329 ms | 2.0 / 2.8 / 2.7 / 1.2 ms | unchanged |
+
+- `0028` removed `app_can_view_project` from every issue scan: about 300 ms per scan.
+- `0029` removed about 10,000 `app_is_org_member` calls from the join to `priorities` in the list and board: about 22 of their remaining 35 ms.
+
+### What the bottleneck was after `0028` (measured, 2026-12-05)
+
+After `0028` the read p95 still missed the target, and the first explanation recorded here (work inside the API process) was **wrong**. Profiling under the same workload showed:
+
+- **Postgres CPU was the bottleneck.** Postgres runs in the Colima VM with 2 CPUs. List and board queries took 111 to 112 ms (median) under load against 32 to 35 ms alone; Postgres executed 131 s of statements in a 61 s run (about two statements running at all times, saturating both CPUs); list and board were 88% of that time.
+- **The API process was not.** It used 16% CPU (30% at most) and, in a `cProfile` run, spent 74% of its time idle waiting for I/O. JSON encoding was negligible; Pydantic `to_json` about 0.6 ms per response.
+- **Transfer and queueing in front of the API were negligible.** The 345 KB board transfers in 0.17 ms on loopback; k6 latency matched the API's own `duration_ms` within about 1 ms.
+- **The cause inside those queries** was the per-row `app_is_org_member(org_id)` in the `priorities` policy (node timing: about 22 of 35 ms). A candidate index on `(project_id, updated_at DESC, id DESC)` gave no gain and was not added.
+
+Small and medium projects were never affected (10 to 20 ms). Production hardware differs (Supabase's free tier is also a small instance, so database CPU is the resource to watch).
+
+### Note on the k6 script (fixed 2026-12-05)
+
+`infra/k6/baseline.js` built its `Idempotency-Key` as `k6-<VU>-<ITER>-<counter>`, which repeated in every run. After the first run against a database, the write scenario only replayed stored responses: no issue was created and no write work was measured. The 2026-12-05 batches above used a copy of the script with a per-run id in the key (`RUN_ID`), so their writes were real (about 117 issues created per run). The committed script now does the same: every key includes `RUN_ID` (default: the start time; override with `-e RUN_ID=...`). Validated 2026-12-05: two consecutive runs each inserted 116 issues, with 116 new idempotency keys each.
+
+## Verdict (2026-11-25, before the fix)
 
 | | Target | Measured | Result |
 |---|---|---|---|
@@ -53,14 +102,14 @@ Execution Time: 321.828 ms
 
 **Rough capacity (extrapolated from these numbers, not measured):** single requests stay under 300 ms up to roughly 2,500 issues per project for the summary and roughly 6,000 for the list. Concurrency lowers that.
 
-## Options (none done yet; backlog B3 in `docs/MVP-STATUS.md`)
+## Options (backlog B3 in `docs/MVP-STATUS.md`)
 
-1. **Evaluate project visibility once per query, not once per row.** Rewrite the `issues_select` policy (and its siblings) as a set-based test, for example `project_id IN (SELECT ... visible projects)`, which Postgres runs once as a hashed subplan. This removes the per-row function call for every issue query at once. It changes a security policy, so it needs an ADR note and the cross-tenant and RLS test suites as the safety net.
+1. **Done 2026-12-05 (migration `0028`).** Evaluate project visibility once per query, not once per row. Rewrite the `issues_select` policy (and its siblings) as a set-based test, for example `project_id IN (SELECT ... visible projects)`, which Postgres runs once as a hashed subplan. This removes the per-row function call for every issue query at once. It changes a security policy, so it needs an ADR note and the cross-tenant and RLS test suites as the safety net.
 2. **Make the summary a single pass** over the issues (one scan with grouping sets instead of four). About a 3x gain for that endpoint alone; the other endpoints do not benefit.
 3. **Check what the board loads.** Its response is 345 KB for this project; if it grows with project size, load it per column and page the rest.
 4. **Run more than one API process** in production. It helps concurrency, not the single-request time.
 
-Option 1 is the real fix; re-run this baseline after it.
+Option 1 (`0028`) and the lookup-table follow-up (`0029`) removed the per-row costs; reads now meet the target at this scale (see the update at the top). Option 2 is no longer needed: the Summary's four scans take about 9 ms together. Options 3 and 4 are not needed for the target; keep them in mind for larger projects or more concurrent users.
 
 ## How to re-run
 

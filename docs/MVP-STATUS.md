@@ -71,7 +71,7 @@ End-to-end journeys are written as 13 scenarios (`frontend/e2e/suites/mvp/scenar
 | 6.1 Security | ✅ | Backend permission checks; row-level security with forced RLS on tenant tables; cross-tenant tests; CSRF and cross-origin rejection; security headers (CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy); no CORS by design (same-origin proxy); secrets scanning (gitleaks) and dependency audit in CI |
 | 6.2 Reliability & data integrity | ✅ | Composite foreign keys, optimistic locking, idempotency keys, migrations with round-trip test, retention jobs and runbooks |
 | 6.3 Usability | ✅ | Loading, empty, error, permission-denied and session-expiry states exist. Responsive and visual QA done 2026-11-24: 27 pages × light/paper/dark × phone/tablet/desktop (243 combinations), 0 overflow and 0 serious accessibility violations after fixes; evidence in `docs/ui-redesign/evidence/2026-11-24-responsive-qa/` |
-| 6.4 Performance | 🟡 | **Measured 2026-11-25** (local, one project with 10,117 issues, 10 readers + 2 writers): writes p95 **97 ms** (target 500 ms, pass); reads p95 **2.31 s** (target 300 ms, **miss**). Cause: the row-level-security function runs once per issue row (about 30 µs). Small and medium projects answer in 10 to 20 ms. Details, evidence and options: `docs/runbooks/performance-baseline.md`; backlog B3 |
+| 6.4 Performance | ✅ | **Re-measured 2026-12-05** (local, one project with 10,114 issues, 10 readers + 2 writers, 5 runs per configuration): reads p95 median **146 ms** (129 to 155 ms; target 300 ms, pass), writes p95 55 to 66 ms (target 500 ms, pass), 0% failures. Before: 2.21 s with no fix, 323 ms median with migration `0028` alone. Two migrations removed per-row row-level-security checks: `0028` (project visibility) and `0029` (org membership in lookup-table policies). The remaining bottleneck after `0028` was Postgres CPU, not the API. Local figures; re-measure on the hosted environment. Details: `docs/runbooks/performance-baseline.md` |
 | 6.5 Maintainability | ✅ | Modular monolith, ADRs, OpenAPI contract with generated types and a drift check, migrations, lint/type/test gates in CI |
 
 ## 4. Testing (section 7)
@@ -95,7 +95,7 @@ End-to-end journeys are written as 13 scenarios (`frontend/e2e/suites/mvp/scenar
 | Frontend deployed | ❌ | Was on Render; stopped by the owner on 2026-11-25. Backlog B1 |
 | Backend deployed | ❌ | Same (Render service stopped) |
 | Database connected | ❌ | Supabase (direct connection); its state is unconfirmed, and free projects pause when idle. Backlog B1 |
-| Migrations applied (deployed DB) | ❌ | The hosted database is behind: head is now `0027`. Must be migrated before restart. Backlog B1 |
+| Migrations applied (deployed DB) | ❌ | The hosted database is behind: head is now `0029`. Must be migrated before restart. Backlog B1 |
 | Deployment documented | ✅ | `DEPLOYMENT.md` (architecture, roles, env vars, rollback, verification steps) |
 | Health checks | ✅ | `/healthz` and `/readyz` exist and are used by `render.yaml` |
 | Logging / error visibility | 🟡 | Structured logging and runbooks exist; no deployed log destination |
@@ -155,7 +155,6 @@ End-to-end journeys are written as 13 scenarios (`frontend/e2e/suites/mvp/scenar
 |---|---|
 | `docs/FEATURES.md` is dated 2026-11-11 with stale test counts (649 / 510) and a "known failing test" that now passes | Documentation only |
 | "Reports — Soon" in the sidebar | Cosmetic; sprint reports are outside the MVP |
-| Read latency at 10,000 issues per project misses the 300 ms target (p95 2.31 s under 10 readers); fine for small and medium projects | Performance at the assumed upper scale; backlog B3 |
 
 ## 8. Outside the MVP but already built
 
@@ -188,7 +187,7 @@ Work that is agreed but not scheduled. Nothing here blocks day-to-day developmen
 **Plan, in order**
 1. Confirm the facts (owner): Render backend and frontend service URLs, Supabase project still active (free projects pause when idle), Redis provider and URL, whether login worked before the stop.
 2. Fix `render.yaml`: the frontend rewrite points at `https://jira-project.onrender.com`, which does not match the blueprint service name `jira-backend`; make them agree.
-3. Migrate the hosted database once to head `0027` (`alembic upgrade head` with the `app_owner` URL; never downgrade; `pg_dump` first if it holds data).
+3. Migrate the hosted database once to head `0029` (`alembic upgrade head` with the `app_owner` URL; never downgrade; `pg_dump` first if it holds data).
 4. Resume the services; verify `/healthz`, `/readyz` (database and Redis ok), SPA loads, cookie flags (`Secure; HttpOnly; SameSite=Lax`, `__Host-`), security headers.
 5. Seed the demo: a small ops script creates the demo user directly (Argon2 hash through the app's hasher, no email), then loads the sample data over the hosted API; add a documented reset command.
 6. Verify on the live URL: `E2E_BASE_URL=<live> make e2e-visual-qa` plus a manual core-journey pass (the 13 journeys need signup and Mailpit, so they stay local).
@@ -202,8 +201,16 @@ Work that is agreed but not scheduled. Nothing here blocks day-to-day developmen
 
 Natural next steps after the project Summary page, none needed for the MVP definition: per-assignee workload, trends over time (burndown, throughput; the sidebar "Reports - Soon" entry is for these), due-date and aging views, a per-status filter on the issue list (so status rows on the Summary could link too), and sharing or exporting the page.
 
-### B3 — Read latency at the assumed scale (found 2026-11-25, not started)
+### B3 — Read latency at the assumed scale (found 2026-11-25; done 2026-12-05)
 
-The k6 baseline (`docs/runbooks/performance-baseline.md`) showed reads missing the 300 ms p95 target on a 10,000-issue project, while writes pass easily. Cause: the `issues_select` row-level-security policy calls `app_can_view_project(project_id)` once per row, about 30 µs each, so any query that scans many issues (the project Summary at 1.2 s, the list, board and search at 0.3 to 0.45 s) pays for every row it touches. Small and medium projects are unaffected (10 to 20 ms).
+The k6 baseline showed reads missing the 300 ms p95 target on a 10,000-issue project (2.31 s), because row-level-security functions ran once per row.
 
-**Plan when picked up:** (1) rewrite the policy so project visibility is evaluated once per query (a set-based subquery), with an ADR note and the cross-tenant and RLS test suites as the safety net; (2) make the Summary a single pass; (3) check what the board loads; (4) re-run the baseline and update the runbook. **Estimate:** about a day, mostly care and tests, because it changes a security policy.
+**Done:**
+- Migration `0028`: project visibility evaluated once per query in the SELECT policies of issues, labels, sprints, versions and project settings. Reads p95 2.21 s → 323 ms median (still a miss).
+- Profiling (2026-12-05) found the rest was Postgres CPU, not the API: the lookup-table policies checked org membership once per joined row (about 22 of the 35 ms of each list or board query).
+- Migration `0029`: org membership evaluated once per query in the SELECT policies of priorities, issue types, workflow statuses and projects. Reads p95 146 ms median over 5 runs (all 5 under target).
+- ADR 0003 addenda, equivalence tests for both changes, runbook updated with each migration's contribution.
+
+Also fixed: `infra/k6/baseline.js` reused its idempotency keys in every run, so only the first run against a database created issues; each run now uses its own keys (validated: 116 inserts in each of two consecutive runs).
+
+**Follow-ups (not needed for the target):** re-measure on the hosted environment; board paging and more API processes only if larger projects or more users need them.

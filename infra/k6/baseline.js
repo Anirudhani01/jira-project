@@ -21,6 +21,9 @@ const COOKIE = __ENV.COOKIE_NAME || '__Host-session';
 const jar = { Cookie: `${COOKIE}=${__ENV.SESSION || ''}` };
 const write = { ...jar, 'X-CSRF-Token': __ENV.CSRF || '', 'Content-Type': 'application/json',
   Origin: __ENV.ORIGIN || 'http://localhost:5173' };
+// Part of every Idempotency-Key, so each run creates new issues instead of replaying the stored
+// responses of an earlier run. Override with -e RUN_ID=... to name a run.
+const RUN_ID = __ENV.RUN_ID || Date.now().toString(36);
 
 export const options = {
   scenarios: {
@@ -47,7 +50,7 @@ export function reads() {
 let counter = 0;
 export function writes() {
   counter += 1;
-  const key = `k6-${__VU}-${__ITER}-${counter}`;
+  const key = `k6-${RUN_ID}-${__VU}-${__ITER}-${counter}`;
   const response = http.post(
     `${BASE}/api/v1/orgs/${ORG}/projects/${PROJECT}/issues`,
     JSON.stringify({ type_id: __ENV.TYPE_ID, priority_id: __ENV.PRIORITY_ID, summary: `k6 ${key}` }),
