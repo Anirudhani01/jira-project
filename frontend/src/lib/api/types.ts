@@ -9,6 +9,7 @@ export type ChangePasswordRequest = Schemas['ChangePasswordRequest'];
 export type UpdateProfileRequest = Schemas['UpdateProfileRequest'];
 export type User = Schemas['UserResponse'];
 export type SessionState = Schemas['SessionStateResponse'];
+export type PublicConfig = Schemas['PublicConfigResponse'];
 export type SessionList = Schemas['SessionListResponse'];
 export type SessionListItem = Schemas['SessionListItem'];
 export type VerifyEmailRequest = Schemas['VerifyEmailRequest'];

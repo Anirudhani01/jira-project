@@ -11,6 +11,7 @@ import type {
   LoginRequest,
   PasswordResetConfirmRequest,
   PasswordResetRequest,
+  PublicConfig,
   SessionList,
   SessionState,
   SignupRequest,
@@ -39,6 +40,27 @@ export async function fetchSession(): Promise<SessionState | null> {
 
 export function useSession() {
   return useQuery({ queryKey: sessionKey, queryFn: fetchSession, staleTime: 60_000 });
+}
+
+export const publicConfigKey = ['auth', 'config'] as const;
+
+/** What the sign-in pages need, served without a session: whether sign-up is open and an
+ * optional demo hint. It only changes on redeploy, so it is fetched once per page load. */
+export function usePublicConfig() {
+  return useQuery({
+    queryKey: publicConfigKey,
+    queryFn: () => apiFetch<PublicConfig>('/auth/config'),
+    staleTime: Infinity,
+  });
+}
+
+/** Whether to offer sign-up. Hidden while the config loads (so the link does not flash) and
+ * when the server says sign-up is closed; offered if the config could not be loaded, which is
+ * the behaviour before the config existed (the server still refuses sign-up when closed). */
+export function useSignupOffered(): boolean {
+  const config = usePublicConfig();
+  if (config.isPending) return false;
+  return config.data?.signup_enabled ?? true;
 }
 
 export function useSignup() {

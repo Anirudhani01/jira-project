@@ -28,7 +28,7 @@ Statuses come from the repository and from checks run on 2026-11-24 (test suites
 
 ### Blockers to calling it MVP-ready
 1. **No running deployment.** A Render deployment existed and was stopped by the owner on 2026-11-25; the Antideploy attempt never worked and was removed. Bringing Render back is on the backlog (section 10).
-2. **Signup would be disabled when deployed.** The free-tier config ships with `SIGNUP_ENABLED=false` because the email worker needs a paid plan or another host. Without email, nobody can register.
+2. **Signup would be disabled when deployed.** The free-tier config ships with `SIGNUP_ENABLED=false` because the email worker needs a paid plan or another host. Without email, nobody can register. Since 2026-12-05 (M2) the UI says so instead of dead-ending: with signup off there is no Sign up link anywhere and `/signup` explains that sign-up is closed; the login page can show a demo hint (`DEMO_HINT`).
 3. **Demo workflow not verified on a deployed environment** (follows from 1; part of the same backlog item).
 
 ---
@@ -55,7 +55,7 @@ End-to-end journeys are written as 13 scenarios (`frontend/e2e/suites/mvp/scenar
 
 | Area | Status | Notes |
 |---|---|---|
-| 5.1 Authentication & accounts | ✅ | Cookie sessions with CSRF and origin checks, session list/revoke, rate limits, breached-password screening, expired-session handling |
+| 5.1 Authentication & accounts | ✅ | Cookie sessions with CSRF and origin checks, session list/revoke, rate limits, breached-password screening, expired-session handling. Public `GET /api/v1/auth/config` (2026-12-05) tells the sign-in pages whether sign-up is open and the optional demo hint, so no link leads to a closed sign-up |
 | 5.2 Organizations | ✅ | Roles owner/admin/member, invitations, org settings, isolation by Postgres row-level security |
 | 5.3 Projects | ✅ | Create, edit, archive, members, per-project roles and settings |
 | 5.4 Issues | ✅ | Full create/edit/assign, filters, sort, search, bulk actions, **saved filters** (new), optimistic locking, unique keys per project |
@@ -70,7 +70,7 @@ End-to-end journeys are written as 13 scenarios (`frontend/e2e/suites/mvp/scenar
 |---|---|---|
 | 6.1 Security | ✅ | Backend permission checks; row-level security with forced RLS on tenant tables; cross-tenant tests; CSRF and cross-origin rejection; security headers (CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy); no CORS by design (same-origin proxy); secrets scanning (gitleaks) and dependency audit in CI |
 | 6.2 Reliability & data integrity | ✅ | Composite foreign keys, optimistic locking, idempotency keys, migrations with round-trip test, retention jobs and runbooks |
-| 6.3 Usability | ✅ | Loading, empty, error, permission-denied and session-expiry states exist. Responsive and visual QA done 2026-11-24: 27 pages × light/paper/dark × phone/tablet/desktop (243 combinations), 0 overflow and 0 serious accessibility violations after fixes; evidence in `docs/ui-redesign/evidence/2026-11-24-responsive-qa/` |
+| 6.3 Usability | ✅ | Loading, empty, error, permission-denied and session-expiry states exist. Responsive and visual QA done 2026-11-24: 27 pages × light/paper/dark × phone/tablet/desktop (243 combinations), 0 overflow and 0 serious accessibility violations after fixes; evidence in `docs/ui-redesign/evidence/2026-11-24-responsive-qa/` First-impression pass 2026-12-05 (M2): signed-out `/` goes to sign-in (the "arrive in later milestones" text is gone), and no "Soon" or "not available yet" item remains (sidebar Reports, board advanced filters, column settings); evidence in `docs/ui-redesign/evidence/2026-12-05-m2-first-impression/` |
 | 6.4 Performance | ✅ | **Re-measured 2026-12-05** (local, one project with 10,114 issues, 10 readers + 2 writers, 5 runs per configuration): reads p95 median **146 ms** (129 to 155 ms; target 300 ms, pass), writes p95 55 to 66 ms (target 500 ms, pass), 0% failures. Before: 2.21 s with no fix, 323 ms median with migration `0028` alone. Two migrations removed per-row row-level-security checks: `0028` (project visibility) and `0029` (org membership in lookup-table policies). The remaining bottleneck after `0028` was Postgres CPU, not the API. Local figures; re-measure on the hosted environment. Details: `docs/runbooks/performance-baseline.md` |
 | 6.5 Maintainability | ✅ | Modular monolith, ADRs, OpenAPI contract with generated types and a drift check, migrations, lint/type/test gates in CI |
 
@@ -154,7 +154,6 @@ End-to-end journeys are written as 13 scenarios (`frontend/e2e/suites/mvp/scenar
 | Issue | Impact |
 |---|---|
 | `docs/FEATURES.md` is dated 2026-11-11 with stale test counts (649 / 510) and a "known failing test" that now passes | Documentation only |
-| "Reports — Soon" in the sidebar | Cosmetic; sprint reports are outside the MVP |
 
 ## 8. Outside the MVP but already built
 
@@ -199,7 +198,7 @@ Work that is agreed but not scheduled. Nothing here blocks day-to-day developmen
 
 ### B2 — Reporting follow-ups (not started)
 
-Natural next steps after the project Summary page, none needed for the MVP definition: per-assignee workload, trends over time (burndown, throughput; the sidebar "Reports - Soon" entry is for these), due-date and aging views, a per-status filter on the issue list (so status rows on the Summary could link too), and sharing or exporting the page.
+Natural next steps after the project Summary page, none needed for the MVP definition: per-assignee workload, trends over time (burndown, throughput; the sidebar's former "Reports - Soon" entry was for these and was removed on 2026-12-05 until they exist), due-date and aging views, a per-status filter on the issue list (so status rows on the Summary could link too), and sharing or exporting the page.
 
 ### B3 — Read latency at the assumed scale (found 2026-11-25; done 2026-12-05)
 

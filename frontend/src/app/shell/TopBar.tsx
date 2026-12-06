@@ -8,7 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '../../components/ui/Overlay';
-import { useSession } from '../../features/auth/api';
+import { useSession, useSignupOffered } from '../../features/auth/api';
 import { OrgNotificationBell } from '../../features/notifications/NotificationBell';
 
 import { useShortcuts } from '../shortcuts/ShortcutsProvider';
@@ -24,6 +24,7 @@ import { useShowGlobalSidebar } from './useOrgShell';
 
 function GuestNav() {
   const { pathname } = useLocation();
+  const signupOffered = useSignupOffered();
   return (
     <div className="flex items-center gap-4 text-sm">
       {pathname === '/login' ? (
@@ -33,9 +34,11 @@ function GuestNav() {
           Sign in
         </Link>
       )}
-      <Button variant="primary" size="sm" className="px-4" asChild>
-        <Link to="/signup">Sign up</Link>
-      </Button>
+      {signupOffered ? (
+        <Button variant="primary" size="sm" className="px-4" asChild>
+          <Link to="/signup">Sign up</Link>
+        </Button>
+      ) : null}
     </div>
   );
 }

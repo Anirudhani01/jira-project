@@ -113,6 +113,9 @@ EPICS_VERSIONS_PATHS = {
     "/api/v1/orgs/{org_slug}/versions/{version_id}/unarchive",
 }
 
+# MVP readiness roadmap, milestone M2: the public sign-in settings (signup_enabled, demo_hint).
+MVP_READINESS_PATHS = {"/api/v1/auth/config"}
+
 
 def test_openapi_has_only_authorized_routes() -> None:
     """Scope guard: routes beyond M11 must not appear before their milestone."""
@@ -130,4 +133,5 @@ def test_openapi_has_only_authorized_routes() -> None:
         | M10_PATHS
         | M11_PATHS
         | EPICS_VERSIONS_PATHS
+        | MVP_READINESS_PATHS
     )

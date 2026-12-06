@@ -85,9 +85,11 @@ describe('board page', () => {
     renderApp('/o/acme/p/WEB/board');
     expect(await screen.findByRole('heading', { name: 'WEB board' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: /Advanced filters — not available yet/i }),
-    ).toBeInTheDocument();
+    // Nothing on the board advertises an unbuilt feature (M2).
+    expect(screen.queryByRole('button', { name: /Advanced filters/i })).toBeNull();
+    expect(screen.queryByText(/not available yet/i)).toBeNull();
+    // Without permission to create issues the column menu would be empty, so it is not offered.
+    expect(screen.queryByRole('button', { name: /^Column actions for / })).toBeNull();
     expect(screen.getByText(/over limit/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'More actions for WEB-1' }));
     await userEvent.click(screen.getByRole('menuitem', { name: 'Doing' }));
@@ -240,6 +242,23 @@ describe('board page', () => {
     expect(
       screen.queryByRole('button', { name: 'More actions for WEB-1' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('offers a column menu with only working actions to people who can create issues', async () => {
+    mockApi({
+      'GET /auth/session': () => json(SESSION),
+      'GET /orgs/acme/projects/WEB': () =>
+        json({ ...PROJECT, permissions: [...PROJECT.permissions, 'issue.create'] }),
+      'GET /orgs/acme/projects/WEB/board': () => json(board()),
+    });
+    renderApp('/o/acme/p/WEB/board');
+    await screen.findByRole('heading', { name: 'WEB board' });
+    const menuButton = screen.getAllByRole('button', { name: /^Column actions for / })[0];
+    if (!menuButton) throw new Error('column menu missing');
+    await userEvent.click(menuButton);
+    const items = await screen.findAllByRole('menuitem');
+    expect(items.map((item) => item.textContent)).toEqual(['Create issue']);
+    expect(screen.queryByText(/not available yet/i)).toBeNull();
   });
 
   it('opens issue detail when the card title is clicked', async () => {

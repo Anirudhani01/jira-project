@@ -254,18 +254,20 @@ export function BoardColumnView({
                   <Plus className="size-4" aria-hidden="true" />
                 </IconButton>
               ) : null}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <IconButton
-                    label={`Column actions for ${column.name}`}
-                    size="sm"
-                    className="board-col-action text-[var(--board-muted)]"
-                  >
-                    <MoreHorizontal className="size-4" aria-hidden="true" />
-                  </IconButton>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  {canCreate ? (
+              {/* The menu's only action is creating an issue, so it is offered only to people
+                  who can create one (an empty menu would be a dead end). */}
+              {canCreate ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <IconButton
+                      label={`Column actions for ${column.name}`}
+                      size="sm"
+                      className="board-col-action text-[var(--board-muted)]"
+                    >
+                      <MoreHorizontal className="size-4" aria-hidden="true" />
+                    </IconButton>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
                     <DropdownMenuItem
                       onSelect={() => {
                         onCreate();
@@ -273,10 +275,9 @@ export function BoardColumnView({
                     >
                       Create issue
                     </DropdownMenuItem>
-                  ) : null}
-                  <DropdownMenuItem disabled>Column settings — not available yet</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : null}
             </div>
           ) : (
             <Count>{countLabel}</Count>

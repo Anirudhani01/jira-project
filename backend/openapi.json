@@ -2782,6 +2782,32 @@
         "title": "ProjectSummary",
         "type": "object"
       },
+      "PublicConfigResponse": {
+        "description": "Served without a session: only what the sign-in pages need. Never add internal settings.",
+        "properties": {
+          "demo_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demo Hint"
+          },
+          "signup_enabled": {
+            "title": "Signup Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "signup_enabled",
+          "demo_hint"
+        ],
+        "title": "PublicConfigResponse",
+        "type": "object"
+      },
       "ReadAllResponse": {
         "properties": {
           "updated": {
@@ -4759,6 +4785,28 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/auth/config": {
+      "get": {
+        "description": "Public and read-only: whether sign-up is open, and the optional demo hint. Needs no\nsession and touches no database; the sign-in pages use it to avoid dead-end links.",
+        "operationId": "public_config_api_v1_auth_config_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicConfigResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Public Config",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "operationId": "login_api_v1_auth_login_post",

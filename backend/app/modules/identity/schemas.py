@@ -71,6 +71,13 @@ class AcceptedResponse(BaseModel):
     status: Literal["accepted"] = "accepted"
 
 
+class PublicConfigResponse(BaseModel):
+    """Served without a session: only what the sign-in pages need. Never add internal settings."""
+
+    signup_enabled: bool
+    demo_hint: str | None
+
+
 class UserResponse(BaseModel):
     id: uuid.UUID
     email: str

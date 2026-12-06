@@ -240,3 +240,18 @@ def test_secure_cookie_uses_host_prefix_and_origin_is_derived() -> None:
     settings = build()
     assert settings.session_cookie_name == "__Host-session"
     assert settings.allowed_origin == "https://pm.example.com"
+
+
+@pytest.mark.parametrize(
+    ("configured", "served"),
+    [(None, None), ("", None), ("   ", None), (" Try the demo ", "Try the demo")],
+)
+def test_demo_hint_is_optional_and_blank_means_none(
+    configured: str | None, served: str | None
+) -> None:
+    assert build(demo_hint=configured).public_demo_hint == served
+
+
+def test_demo_hint_is_length_limited() -> None:
+    with pytest.raises(ValidationError):
+        build(demo_hint="x" * 301)

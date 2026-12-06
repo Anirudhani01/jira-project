@@ -4,12 +4,13 @@ import { Link } from 'react-router';
 import { z } from 'zod';
 
 import { Button } from '../../../components/ui/Button';
+import { Skeleton } from '../../../components/ui/Card';
 import { FormError, SubmitButton, TextField } from '../../../components/ui/Form';
 import { ApiError } from '../../../lib/api/errors';
 import { describeError } from '../../../lib/forms';
 import { applyServerErrorsWithFocus } from '../../../lib/ux/formFocus';
 import { AuthLayout } from '../AuthLayout';
-import { useSignup } from '../api';
+import { usePublicConfig, useSignup } from '../api';
 
 // Mirrors the server's limits for fast feedback; the server remains authoritative
 // (it also rejects common, breached and personal passwords).
@@ -36,6 +37,45 @@ export const SIGNUP_ACCEPTED_MESSAGE =
   'Request received. If we can email that address, you will receive a message with the next step.';
 
 export function SignupPage() {
+  const config = usePublicConfig();
+  if (config.isPending) {
+    return (
+      <AuthLayout>
+        <div className="space-y-4" aria-busy="true">
+          <Skeleton className="h-8 w-56" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+        </div>
+      </AuthLayout>
+    );
+  }
+  // Only an explicit "closed" hides the form; if the config could not be loaded the form is
+  // shown as before (the server still refuses sign-up when it is closed).
+  if (config.data?.signup_enabled === false) return <SignupClosed />;
+  return <SignupForm />;
+}
+
+function SignupClosed() {
+  return (
+    <AuthLayout>
+      <section aria-labelledby="signup-closed" className="space-y-4">
+        <h1 id="signup-closed" className="text-2xl font-medium text-fg">
+          Sign-up is closed
+        </h1>
+        <p className="text-fg-muted">
+          New accounts can&apos;t be created on this instance. If you already have an account, sign
+          in.
+        </p>
+        <Button variant="primary" size="sm" asChild>
+          <Link to="/login">Sign in</Link>
+        </Button>
+      </section>
+    </AuthLayout>
+  );
+}
+
+function SignupForm() {
   const signup = useSignup();
   const form = useForm<Values>({ resolver: zodResolver(schema) });
   const { errors } = form.formState;

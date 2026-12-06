@@ -68,7 +68,10 @@ describe('navigation v2', () => {
     const titles = within(nav)
       .getAllByText(/^(Starred|Projects|Manage)$/)
       .map((node) => node.textContent);
-    expect(titles).toEqual(['Projects', 'Starred', 'Manage']);
+    expect(titles).toEqual(['Projects', 'Starred']);
+    // No entry for an unbuilt feature (M2: the disabled "Reports — Soon" item is gone).
+    expect(within(nav).queryByText('Reports')).toBeNull();
+    expect(within(nav).queryByText('Soon')).toBeNull();
     expect(within(nav).queryByText('Recent')).toBeNull();
     expect(within(nav).getByRole('link', { name: 'For you' })).toBeInTheDocument();
     expect(await within(nav).findByRole('link', { name: /Website/ })).toHaveAttribute(
