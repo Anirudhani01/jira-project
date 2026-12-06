@@ -82,6 +82,9 @@ class Settings(BaseSettings):
     # None = environment default: enabled everywhere except prod (D1: prod stays off
     # until M2 delivers email verification).
     signup_enabled: bool | None = None
+    # Optional plain text shown on the sign-in page (for example a public demo's credentials).
+    # Served to anyone by GET /api/v1/auth/config, so it must never hold a secret.
+    demo_hint: str | None = Field(default=None, max_length=300)
     # --- Email (M2) ------------------------------------------------------------------
     # Off by default: nothing is sent until a provider is explicitly configured.
     # Dev/test use Mailpit (free, local). Production requires an approved provider (D13/D14).
@@ -148,6 +151,12 @@ class Settings(BaseSettings):
         if self.signup_enabled is None:
             return self.environment != "prod"
         return self.signup_enabled
+
+    @property
+    def public_demo_hint(self) -> str | None:
+        """The demo hint, or None when unset or blank."""
+        hint = (self.demo_hint or "").strip()
+        return hint or None
 
     @property
     def session_cookie_name(self) -> str:

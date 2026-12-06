@@ -1,9 +1,9 @@
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { useSearchParams } from 'react-router';
 
 import { useBoardShell } from '../../app/shell/useBoardShell';
 import { Avatar } from '../../components/ui/Avatar';
-import { Button, IconButton } from '../../components/ui/Button';
+import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { cn } from '../../lib/cn';
 import { useSession } from '../auth/api';
@@ -207,18 +207,6 @@ export function BoardQuickFilters({
             ))}
           </select>
         </label>
-      ) : null}
-
-      {boardChrome ? (
-        <IconButton
-          label="Advanced filters — not available yet"
-          size="sm"
-          className="board-btn-secondary ml-auto rounded-lg sm:ml-0"
-          disabled
-          title="Advanced filters are not available yet"
-        >
-          <SlidersHorizontal className="size-4" aria-hidden="true" />
-        </IconButton>
       ) : null}
 
       {boardNonQueryFiltersActive(filters) ? (

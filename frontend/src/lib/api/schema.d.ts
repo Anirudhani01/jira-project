@@ -4,6 +4,27 @@
  */
 
 export interface paths {
+    "/api/v1/auth/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public Config
+         * @description Public and read-only: whether sign-up is open, and the optional demo hint. Needs no
+         *     session and touches no database; the sign-in pages use it to avoid dead-end links.
+         */
+        get: operations["public_config_api_v1_auth_config_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -2340,6 +2361,16 @@ export interface components {
             /** Name */
             name: string;
         };
+        /**
+         * PublicConfigResponse
+         * @description Served without a session: only what the sign-in pages need. Never add internal settings.
+         */
+        PublicConfigResponse: {
+            /** Demo Hint */
+            demo_hint: string | null;
+            /** Signup Enabled */
+            signup_enabled: boolean;
+        };
         /** ReadAllResponse */
         ReadAllResponse: {
             /** Updated */
@@ -3021,6 +3052,26 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    public_config_api_v1_auth_config_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicConfigResponse"];
+                };
+            };
+        };
+    };
     login_api_v1_auth_login_post: {
         parameters: {
             query?: never;

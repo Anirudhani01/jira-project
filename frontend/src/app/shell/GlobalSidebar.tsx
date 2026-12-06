@@ -1,17 +1,8 @@
-import {
-  BarChart3,
-  Home,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Plus,
-  SlidersHorizontal,
-  Star,
-} from 'lucide-react';
+import { Home, PanelLeftClose, PanelLeftOpen, Plus, SlidersHorizontal, Star } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router';
 
 import { Avatar } from '../../components/ui/Avatar';
-import { Badge } from '../../components/ui/Badge';
 import { Button, IconButton } from '../../components/ui/Button';
 import { DialogContent, Dialog } from '../../components/ui/Overlay';
 import { useSession } from '../../features/auth/api';
@@ -34,7 +25,6 @@ const LABELS: Record<SidebarItem, string> = {
   'for-you': 'For you',
   starred: 'Starred',
   projects: 'Projects',
-  reports: 'Reports',
 };
 
 function itemClass(isActive: boolean) {
@@ -204,26 +194,6 @@ function GlobalNav({
           </>
         ) : null}
 
-        {visible('reports') ? (
-          <>
-            <SectionTitle collapsed={collapsed}>Manage</SectionTitle>
-            <span
-              aria-disabled="true"
-              title="Reports are not available yet"
-              className="flex cursor-not-allowed items-center gap-3 px-3 py-2 text-sm text-fg-subtle opacity-70"
-            >
-              <BarChart3 className="size-4 shrink-0" aria-hidden />
-              {collapsed ? (
-                <span className="sr-only">Reports</span>
-              ) : (
-                <>
-                  <span>Reports</span>
-                  <Badge>Soon</Badge>
-                </>
-              )}
-            </span>
-          </>
-        ) : null}
         {link(
           `/o/${org}/admin`,
           'Administration',

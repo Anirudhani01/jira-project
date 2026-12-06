@@ -10,7 +10,7 @@ import { describeError } from '../../../lib/forms';
 import { applyServerErrorsWithFocus } from '../../../lib/ux/formFocus';
 import { AuthLayout } from '../AuthLayout';
 import { authFieldClass, authSubmitClass } from '../authUi';
-import { useLogin, useSession } from '../api';
+import { useLogin, usePublicConfig, useSession, useSignupOffered } from '../api';
 import { safeNext } from '../safeNext';
 
 const schema = z.object({
@@ -27,6 +27,8 @@ export function LoginPage() {
   const navigate = useNavigate();
   const session = useSession();
   const login = useLogin();
+  const signupOffered = useSignupOffered();
+  const demoHint = usePublicConfig().data?.demo_hint;
   const form = useForm<Values>({ resolver: zodResolver(schema) });
   const { errors } = form.formState;
 
@@ -66,6 +68,11 @@ export function LoginPage() {
             Sign in to your workspace
           </h1>
           <p className="text-base leading-relaxed text-fg-muted">Use your email and password</p>
+          {demoHint ? (
+            <p className="rounded-md border border-line bg-surface-2 px-3 py-2 text-sm text-fg-muted">
+              {demoHint}
+            </p>
+          ) : null}
         </div>
         <form onSubmit={(e) => void onSubmit(e)} noValidate className="space-y-5">
           <FormError>{failure}</FormError>
@@ -102,17 +109,21 @@ export function LoginPage() {
             Forgot password?
           </Link>
         </p>
-        <div className="flex items-center gap-3 text-sm text-fg-subtle">
-          <span className="h-px flex-1 bg-line" aria-hidden="true" />
-          <span>or</span>
-          <span className="h-px flex-1 bg-line" aria-hidden="true" />
-        </div>
-        <p className="text-center text-sm text-fg-muted">
-          No account?{' '}
-          <Link to="/signup" className="font-medium text-accent hover:underline">
-            Create one
-          </Link>
-        </p>
+        {signupOffered ? (
+          <>
+            <div className="flex items-center gap-3 text-sm text-fg-subtle">
+              <span className="h-px flex-1 bg-line" aria-hidden="true" />
+              <span>or</span>
+              <span className="h-px flex-1 bg-line" aria-hidden="true" />
+            </div>
+            <p className="text-center text-sm text-fg-muted">
+              No account?{' '}
+              <Link to="/signup" className="font-medium text-accent hover:underline">
+                Create one
+              </Link>
+            </p>
+          </>
+        ) : null}
       </section>
     </AuthLayout>
   );

@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { apiFetch, setCsrfToken } from '../../lib/api/client';
@@ -171,5 +171,90 @@ describe('SignupPage', () => {
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     expect(await screen.findByText('Use at least 12 characters.')).toBeInTheDocument();
     expect(calls.some((c) => c.path === '/auth/signup')).toBe(false);
+  });
+});
+
+describe('sign-up visibility and the demo hint (GET /auth/config)', () => {
+  const signedOut = { 'GET /auth/session': () => problem(401, 'unauthenticated') };
+  const config = (signup_enabled: boolean, demo_hint: string | null = null) => ({
+    ...signedOut,
+    'GET /auth/config': () => json({ signup_enabled, demo_hint }),
+  });
+  const banner = () => screen.getByRole('banner');
+
+  it('offers sign-up on the login page and in the top bar when it is open', async () => {
+    mockApi(config(true));
+    renderApp('/login');
+    expect(await screen.findByRole('link', { name: 'Create one' })).toHaveAttribute(
+      'href',
+      '/signup',
+    );
+    expect(screen.getByText('or')).toBeInTheDocument();
+    expect(within(banner()).getByRole('link', { name: 'Sign up' })).toBeInTheDocument();
+  });
+
+  it('leaves no path to sign-up when it is closed', async () => {
+    const calls = mockApi(config(false));
+    renderApp('/login');
+    await screen.findByRole('heading', { name: 'Sign in to your workspace' });
+    await waitFor(() => {
+      expect(calls.some((c) => c.path === '/auth/config')).toBe(true);
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole('link', { name: 'Create one' })).toBeNull();
+    });
+    expect(screen.queryByText('or')).toBeNull();
+    expect(within(banner()).queryByRole('link', { name: 'Sign up' })).toBeNull();
+    expect(within(banner()).getByText('Sign in')).toBeInTheDocument();
+    expect(
+      screen.queryAllByRole('link').filter((l) => l.getAttribute('href') === '/signup'),
+    ).toEqual([]);
+  });
+
+  it('keeps offering sign-up if the config cannot be loaded (the server still decides)', async () => {
+    mockApi({ ...signedOut, 'GET /auth/config': () => problem(500, 'internal_error') });
+    renderApp('/login');
+    expect(await screen.findByRole('link', { name: 'Create one' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('shows the demo hint only when one is configured', async () => {
+    mockApi(config(false, 'Demo: demo@example.com / Demo-Password-2026'));
+    renderApp('/login');
+    expect(
+      await screen.findByText('Demo: demo@example.com / Demo-Password-2026'),
+    ).toBeInTheDocument();
+  });
+
+  it('shows no demo hint by default', async () => {
+    const calls = mockApi(config(true));
+    renderApp('/login');
+    await screen.findByRole('link', { name: 'Create one' });
+    expect(calls.some((c) => c.path === '/auth/config')).toBe(true);
+    expect(screen.queryByText(/demo/i)).toBeNull();
+  });
+
+  it('explains that sign-up is closed instead of showing the form', async () => {
+    const calls = mockApi(config(false));
+    renderApp('/signup');
+    expect(await screen.findByRole('heading', { name: 'Sign-up is closed' })).toBeInTheDocument();
+    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+      'href',
+      '/login',
+    );
+    expect(screen.queryByLabelText('Name')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Create account' })).toBeNull();
+    expect(calls.some((c) => c.path === '/auth/signup')).toBe(false);
+  });
+
+  it('shows the unchanged sign-up form when sign-up is open', async () => {
+    mockApi({ ...config(true), 'POST /auth/signup': () => json({ status: 'accepted' }, 202) });
+    renderApp('/signup');
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText('Name'), 'Ann');
+    await user.type(screen.getByLabelText('Email'), 'ann@example.com');
+    await user.type(screen.getByLabelText('Password'), 'Velvet-Harbor-Lantern-93');
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByRole('status')).toHaveTextContent(SIGNUP_ACCEPTED_MESSAGE);
   });
 });

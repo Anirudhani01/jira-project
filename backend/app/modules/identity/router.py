@@ -25,6 +25,7 @@ from app.modules.identity.schemas import (
     LoginRequest,
     PasswordResetConfirmRequest,
     PasswordResetRequest,
+    PublicConfigResponse,
     SessionInfo,
     SessionListItem,
     SessionListResponse,
@@ -47,8 +48,20 @@ PUBLIC_ROUTES = frozenset(
         "/api/v1/auth/verify-email",
         "/api/v1/auth/password-reset/request",
         "/api/v1/auth/password-reset/confirm",
+        # Read-only sign-in settings (signup_enabled, demo_hint); no session, no data access.
+        "/api/v1/auth/config",
     }
 )
+
+
+@router.get("/auth/config", response_model=PublicConfigResponse)
+async def public_config(services: Services) -> PublicConfigResponse:
+    """Public and read-only: whether sign-up is open, and the optional demo hint. Needs no
+    session and touches no database; the sign-in pages use it to avoid dead-end links."""
+    settings = services.settings
+    return PublicConfigResponse(
+        signup_enabled=settings.signup_is_enabled, demo_hint=settings.public_demo_hint
+    )
 
 
 @router.post(
