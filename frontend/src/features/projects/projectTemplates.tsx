@@ -1,4 +1,4 @@
-import { Kanban, LayoutGrid, type LucideIcon } from 'lucide-react';
+import { Kanban, LayoutGrid, type LucideIcon } from '../../components/icons';
 
 export type ProjectTemplateId = 'kanban' | 'scrum';
 

@@ -10,6 +10,7 @@ export default tseslint.config(
       'coverage',
       'node_modules',
       'src/lib/api/schema.d.ts',
+      'src/components/animate-ui/icons',
       'public',
       'e2e',
       'playwright.config.ts',

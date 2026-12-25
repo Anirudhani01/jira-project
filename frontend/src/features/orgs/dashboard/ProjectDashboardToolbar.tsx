@@ -1,4 +1,4 @@
-import { LayoutGrid, List, Search } from 'lucide-react';
+import { LayoutGrid, List, Search } from '../../../components/icons';
 
 import { IconButton } from '../../../components/ui/Button';
 import { cn } from '../../../lib/cn';

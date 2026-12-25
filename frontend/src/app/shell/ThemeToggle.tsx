@@ -1,4 +1,4 @@
-import { FileText, Monitor, Moon, Sun } from 'lucide-react';
+import { FileText, Monitor, Moon, Sun } from '../../components/icons';
 
 import { IconButton } from '../../components/ui/Button';
 import { useTheme, type ThemeName, type ThemePreference } from '../../theme/ThemeProvider';

@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { Plus } from '../../components/icons';
 import { useRef, useState, type SyntheticEvent } from 'react';
 
 import { Button } from '../../components/ui/Button';

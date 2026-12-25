@@ -1,4 +1,4 @@
-import { MoreHorizontal, Settings, Star } from 'lucide-react';
+import { MoreHorizontal, Settings, Star } from '../../components/icons';
 import { Link, NavLink } from 'react-router';
 
 import { Avatar } from '../../components/ui/Avatar';

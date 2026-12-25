@@ -1,4 +1,4 @@
-import { CheckCircle2, CircleDot, FolderKanban, Users } from 'lucide-react';
+import { CheckCircle2, CircleDot, FolderKanban, Users } from '../../../components/icons';
 import { Link } from 'react-router';
 
 import { Button } from '../../../components/ui/Button';

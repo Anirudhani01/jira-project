@@ -32,5 +32,40 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
   };
 }
 
+// Motion (animated backgrounds) reads prefers-reduced-motion through matchMedia, which jsdom
+// lacks. Report "no match" for every query; tests that need a match stub it themselves.
+if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
+  window.matchMedia = (query: string) =>
+    ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      dispatchEvent: () => false,
+    }) as unknown as MediaQueryList;
+}
+
+// Motion's useInView (pauses animations off screen) needs IntersectionObserver, which jsdom lacks.
+if (typeof globalThis.IntersectionObserver === 'undefined') {
+  globalThis.IntersectionObserver = class {
+    readonly root = null;
+    readonly rootMargin = '0px';
+    readonly thresholds = [0];
+    observe() {
+      /* no-op */
+    }
+    unobserve() {
+      /* no-op */
+    }
+    disconnect() {
+      /* no-op */
+    }
+    takeRecords() {
+      return [];
+    }
+  } as unknown as typeof IntersectionObserver;
+}
+
 // jsdom does not implement scrollIntoView.
 Element.prototype.scrollIntoView = () => undefined;

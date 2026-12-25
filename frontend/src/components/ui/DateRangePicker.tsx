@@ -1,4 +1,4 @@
-import { CalendarDays, X } from 'lucide-react';
+import { CalendarDays, X } from '../icons';
 import { useId, useMemo, useState } from 'react';
 
 import {

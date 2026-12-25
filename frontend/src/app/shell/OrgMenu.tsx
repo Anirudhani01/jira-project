@@ -1,4 +1,4 @@
-import { Check, ChevronsUpDown } from 'lucide-react';
+import { Check, ChevronsUpDown } from '../../components/icons';
 import { useNavigate, useParams } from 'react-router';
 
 import { Button } from '../../components/ui/Button';

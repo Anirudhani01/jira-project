@@ -1,4 +1,4 @@
-import { MoreHorizontal, Pencil } from 'lucide-react';
+import { MoreHorizontal, Pencil } from '../../components/icons';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 
@@ -65,6 +65,7 @@ import {
   issueDetailPath,
   readIssueDetailModalState,
 } from './issueDetailNavigation';
+import { labelChipStyle } from '../../components/ui/labelStyles';
 
 type Field = 'summary' | 'description';
 
@@ -687,11 +688,8 @@ function IssueView({
                     currentLabels.map((l) => (
                       <span
                         key={l.id}
-                        className="rounded-sm px-2 py-0.5 text-xs font-medium text-fg"
-                        style={{
-                          backgroundColor: `color-mix(in srgb, ${l.color} 14%, var(--surface))`,
-                          border: `1px solid color-mix(in srgb, ${l.color} 35%, var(--line))`,
-                        }}
+                        className="rounded-sm px-2 py-0.5 text-xs font-medium"
+                        style={labelChipStyle(l.color)}
                       >
                         {l.name}
                       </span>

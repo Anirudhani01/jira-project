@@ -6,7 +6,7 @@ import {
   useSensors,
   type DragEndEvent,
 } from '@dnd-kit/core';
-import { SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal } from '../../components/icons';
 import { useEffect, useMemo, useRef, useState, type SyntheticEvent } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 

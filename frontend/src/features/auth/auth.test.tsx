@@ -48,7 +48,7 @@ describe('RequireAuth', () => {
   it('redirects signed-out users to login with a next path', async () => {
     mockApi({ 'GET /auth/session': () => problem(401, 'unauthenticated') });
     const { router } = renderApp('/account?tab=sessions');
-    await screen.findByRole('heading', { name: 'Sign in to your workspace' });
+    await screen.findByRole('heading', { name: 'Welcome back' });
     expect(router.state.location.pathname).toBe('/login');
     expect(router.state.location.search).toBe(
       `?next=${encodeURIComponent('/account?tab=sessions')}`,
@@ -58,7 +58,7 @@ describe('RequireAuth', () => {
   it('includes hash in next when redirecting to login', async () => {
     mockApi({ 'GET /auth/session': () => problem(401, 'unauthenticated') });
     const { router } = renderApp('/account#sessions');
-    await screen.findByRole('heading', { name: 'Sign in to your workspace' });
+    await screen.findByRole('heading', { name: 'Welcome back' });
     expect(router.state.location.search).toBe(`?next=${encodeURIComponent('/account#sessions')}`);
   });
 
@@ -185,25 +185,25 @@ describe('sign-up visibility and the demo hint (GET /auth/config)', () => {
   it('offers sign-up on the login page and in the top bar when it is open', async () => {
     mockApi(config(true));
     renderApp('/login');
-    expect(await screen.findByRole('link', { name: 'Create one' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Create an account' })).toHaveAttribute(
       'href',
       '/signup',
     );
-    expect(screen.getByText('or')).toBeInTheDocument();
+    expect(screen.getByText(/New to Jira Project\?/)).toBeInTheDocument();
     expect(within(banner()).getByRole('link', { name: 'Sign up' })).toBeInTheDocument();
   });
 
   it('leaves no path to sign-up when it is closed', async () => {
     const calls = mockApi(config(false));
     renderApp('/login');
-    await screen.findByRole('heading', { name: 'Sign in to your workspace' });
+    await screen.findByRole('heading', { name: 'Welcome back' });
     await waitFor(() => {
       expect(calls.some((c) => c.path === '/auth/config')).toBe(true);
     });
     await waitFor(() => {
-      expect(screen.queryByRole('link', { name: 'Create one' })).toBeNull();
+      expect(screen.queryByRole('link', { name: 'Create an account' })).toBeNull();
     });
-    expect(screen.queryByText('or')).toBeNull();
+    expect(screen.queryByText(/New to Jira Project\?/)).toBeNull();
     expect(within(banner()).queryByRole('link', { name: 'Sign up' })).toBeNull();
     expect(within(banner()).getByText('Sign in')).toBeInTheDocument();
     expect(
@@ -214,7 +214,7 @@ describe('sign-up visibility and the demo hint (GET /auth/config)', () => {
   it('keeps offering sign-up if the config cannot be loaded (the server still decides)', async () => {
     mockApi({ ...signedOut, 'GET /auth/config': () => problem(500, 'internal_error') });
     renderApp('/login');
-    expect(await screen.findByRole('link', { name: 'Create one' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Create an account' })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
@@ -229,7 +229,7 @@ describe('sign-up visibility and the demo hint (GET /auth/config)', () => {
   it('shows no demo hint by default', async () => {
     const calls = mockApi(config(true));
     renderApp('/login');
-    await screen.findByRole('link', { name: 'Create one' });
+    await screen.findByRole('link', { name: 'Create an account' });
     expect(calls.some((c) => c.path === '/auth/config')).toBe(true);
     expect(screen.queryByText(/demo/i)).toBeNull();
   });

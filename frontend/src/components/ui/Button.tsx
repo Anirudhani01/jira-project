@@ -1,9 +1,10 @@
+import { AnimateIcon } from '@animate-ui/react/icons';
 import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { Loader2 } from 'lucide-react';
 import { forwardRef, type ButtonHTMLAttributes } from 'react';
 
 import { cn } from '../../lib/cn';
+import { Loader2 } from '../icons';
 
 /** Variants (see /__design): primary, secondary (outlined), subtle (filled, quiet), ghost,
  * danger (destructive) and link. Every variant has hover, focus (global ring), active
@@ -40,29 +41,36 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   ref,
 ) {
   const Component = asChild ? Slot : 'button';
+  // Hovering anywhere on the button plays its icon's animation (icons from components/icons).
+  // The busy state renders through the same wrapper so the element (and focus) survives the
+  // switch between busy and ready.
   if (loading && !asChild) {
     const { children, disabled, ...rest } = props;
     return (
-      <button
-        ref={ref}
-        type={type}
-        className={cn(buttonVariants({ variant, size }), className)}
-        disabled={disabled ?? true}
-        aria-busy="true"
-        {...rest}
-      >
-        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-        {children}
-      </button>
+      <AnimateIcon animateOnHover asChild>
+        <button
+          ref={ref}
+          type={type}
+          className={cn(buttonVariants({ variant, size }), className)}
+          disabled={disabled ?? true}
+          aria-busy="true"
+          {...rest}
+        >
+          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          {children}
+        </button>
+      </AnimateIcon>
     );
   }
   return (
-    <Component
-      ref={ref}
-      {...(asChild ? {} : { type })}
-      className={cn(buttonVariants({ variant, size }), className)}
-      {...props}
-    />
+    <AnimateIcon animateOnHover asChild>
+      <Component
+        ref={ref}
+        {...(asChild ? {} : { type })}
+        className={cn(buttonVariants({ variant, size }), className)}
+        {...props}
+      />
+    </AnimateIcon>
   );
 });
 

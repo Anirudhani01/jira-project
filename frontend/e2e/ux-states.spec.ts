@@ -147,7 +147,7 @@ test('UX-S2: safeNext round-trip after session expiry', async ({ page, request }
   await page.unroute('**/api/v1/**');
   const loginPath = `/login?next=${encodeURIComponent(next ?? '')}`;
   await page.goto(loginPath);
-  const signInHeading = page.getByRole('heading', { name: 'Sign in to your workspace' });
+  const signInHeading = page.getByRole('heading', { name: 'Welcome back' });
   if (!(await signInHeading.isVisible())) {
     await signOut(page);
     await page.goto(loginPath);

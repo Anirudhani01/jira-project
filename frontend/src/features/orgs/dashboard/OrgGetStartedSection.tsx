@@ -1,4 +1,4 @@
-import { ChevronRight, FolderKanban, ListTodo, UserPlus } from 'lucide-react';
+import { ChevronRight, FolderKanban, ListTodo, UserPlus } from '../../../components/icons';
 import { Link } from 'react-router';
 
 import { Card } from '../../../components/ui/Card';

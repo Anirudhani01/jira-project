@@ -1,4 +1,4 @@
-import { LayoutList, MoreHorizontal } from 'lucide-react';
+import { LayoutList, MoreHorizontal } from '../../components/icons';
 import { Link } from 'react-router';
 
 import { useBoardShell } from '../../app/shell/useBoardShell';

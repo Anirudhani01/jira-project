@@ -1,4 +1,4 @@
-import { Bookmark, Pencil, Trash2 } from 'lucide-react';
+import { Bookmark, Pencil, Trash2 } from '../../components/icons';
 import { useRef, useState, type SyntheticEvent } from 'react';
 
 import { Button, IconButton } from '../../components/ui/Button';

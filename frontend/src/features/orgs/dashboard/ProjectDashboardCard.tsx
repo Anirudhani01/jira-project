@@ -1,4 +1,4 @@
-import { MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal } from '../../../components/icons';
 import { Link } from 'react-router';
 
 import { Avatar } from '../../../components/ui/Avatar';

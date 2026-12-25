@@ -28,7 +28,7 @@ const statTone = {
   neutral: 'bg-surface-2 text-fg-muted',
 } as const;
 
-/** One headline number on a white card with a small coloured icon (colour is decoration:
+/** One headline number on a white card with a coloured icon circle (colour is decoration:
  * the label carries the meaning). Values must come from real data. */
 export function StatTile({
   label,
@@ -48,12 +48,12 @@ export function StatTile({
   return (
     <div
       className={cn(
-        'flex min-h-[5.5rem] items-start gap-3 rounded-lg border border-line bg-surface p-4 shadow-sm',
+        'flex min-h-[5.5rem] items-start gap-3 rounded-2xl border border-line bg-surface p-4 shadow-[0_6px_18px_rgb(16_24_40/0.08)]',
         className,
       )}
     >
       <span
-        className={cn('grid size-9 shrink-0 place-items-center rounded-md', statTone[tone])}
+        className={cn('grid size-10 shrink-0 place-items-center rounded-full', statTone[tone])}
         aria-hidden="true"
       >
         {icon}

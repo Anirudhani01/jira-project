@@ -1,5 +1,5 @@
 import * as ToastPrimitive from '@radix-ui/react-toast';
-import { X } from 'lucide-react';
+import { X } from '../icons';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
 import { cn } from '../../lib/cn';

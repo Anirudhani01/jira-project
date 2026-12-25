@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
+import { ArrowRight, KeyRound } from '../../../components/icons';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { z } from 'zod';
 
@@ -63,14 +64,20 @@ export function LoginPage() {
         aria-labelledby="login-title"
         className="mx-auto w-full max-w-[400px] space-y-8 py-4 lg:py-0"
       >
-        <div className="space-y-3">
-          <h1 id="login-title" className="text-3xl font-semibold leading-tight text-fg xl:text-3xl">
-            Sign in to your workspace
+        <div className="space-y-2">
+          <h1
+            id="login-title"
+            className="text-[1.75rem] font-semibold leading-tight tracking-[-0.025em] text-fg"
+          >
+            Welcome back
           </h1>
-          <p className="text-base leading-relaxed text-fg-muted">Use your email and password</p>
+          <p className="text-[0.9375rem] leading-relaxed text-fg-muted">
+            Sign in to pick up where your team left off.
+          </p>
           {demoHint ? (
-            <p className="rounded-md border border-line bg-surface-2 px-3 py-2 text-sm text-fg-muted">
-              {demoHint}
+            <p className="!mt-4 flex items-start gap-2.5 rounded-lg border border-dashed border-line bg-surface-2 px-3 py-2.5 text-sm text-fg-muted">
+              <KeyRound className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
+              <span>{demoHint}</span>
             </p>
           ) : null}
         </div>
@@ -85,44 +92,44 @@ export function LoginPage() {
             error={errors.email?.message}
             {...form.register('email')}
           />
-          <TextField
-            label="Password"
-            type="password"
-            autoComplete="current-password"
-            placeholder="Enter your password"
-            className={authFieldClass}
-            error={errors.password?.message}
-            {...form.register('password')}
-          />
+          <div className="relative">
+            <TextField
+              label="Password"
+              type="password"
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              className={authFieldClass}
+              error={errors.password?.message}
+              {...form.register('password')}
+            />
+            <Link
+              to="/forgot-password"
+              className="absolute right-0 top-0 text-sm font-medium text-accent hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
           <Button
             type="submit"
             variant="primary"
             disabled={login.isPending}
             aria-busy={login.isPending}
-            className={authSubmitClass}
+            className={`group ${authSubmitClass}`}
           >
             Sign in
+            <ArrowRight
+              className="size-4 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
+              aria-hidden="true"
+            />
           </Button>
         </form>
-        <p className="text-center text-sm">
-          <Link to="/forgot-password" className="font-medium text-accent hover:underline">
-            Forgot password?
-          </Link>
-        </p>
         {signupOffered ? (
-          <>
-            <div className="flex items-center gap-3 text-sm text-fg-subtle">
-              <span className="h-px flex-1 bg-line" aria-hidden="true" />
-              <span>or</span>
-              <span className="h-px flex-1 bg-line" aria-hidden="true" />
-            </div>
-            <p className="text-center text-sm text-fg-muted">
-              No account?{' '}
-              <Link to="/signup" className="font-medium text-accent hover:underline">
-                Create one
-              </Link>
-            </p>
-          </>
+          <p className="border-t border-line pt-6 text-center text-sm text-fg-muted">
+            New to Jira Project?{' '}
+            <Link to="/signup" className="font-medium text-accent hover:underline">
+              Create an account
+            </Link>
+          </p>
         ) : null}
       </section>
     </AuthLayout>

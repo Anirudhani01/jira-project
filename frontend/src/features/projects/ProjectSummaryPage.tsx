@@ -1,4 +1,4 @@
-import { BarChart3 } from 'lucide-react';
+import { BarChart3 } from '../../components/icons';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 

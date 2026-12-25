@@ -1,5 +1,5 @@
 import { Command } from 'cmdk';
-import { Check, ChevronsUpDown, X } from 'lucide-react';
+import { Check, ChevronsUpDown, X } from '../icons';
 import { useId, useState, type ReactNode, type Ref } from 'react';
 
 import { cn } from '../../lib/cn';

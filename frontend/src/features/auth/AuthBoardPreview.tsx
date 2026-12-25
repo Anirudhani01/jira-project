@@ -1,88 +1,171 @@
-import { LayoutGrid, List, Settings2 } from 'lucide-react';
+import { LayoutGroup, motion, useInView, useReducedMotion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Avatar } from '../../components/ui/Avatar';
+import { labelChipStyle } from '../../components/ui/labelStyles';
 
-type PreviewCard = { key: string; title: string; label: string; assignee: string };
+type Column = 0 | 1 | 2;
+type Ticket = {
+  key: string;
+  title: string;
+  label: string;
+  hue: string;
+  assignee: string;
+  column: Column;
+};
 
-const COLUMNS: { name: string; dot: string; cards: PreviewCard[] }[] = [
+const COLUMNS: { name: string; dot: string }[] = [
+  { name: 'To do', dot: 'bg-[var(--status-todo)]' },
+  { name: 'In progress', dot: 'bg-[var(--status-in-progress)]' },
+  { name: 'Done', dot: 'bg-[var(--success)]' },
+];
+
+const INITIAL: Ticket[] = [
   {
-    name: 'To do',
-    dot: 'bg-[var(--status-todo)]',
-    cards: [
-      { key: 'WR-12', title: 'Design homepage hero', label: 'design', assignee: 'Sam Lee' },
-      { key: 'WR-14', title: 'API spec for checkout', label: 'backend', assignee: 'Alex Kim' },
-    ],
+    key: 'WR-12',
+    title: 'Design homepage hero',
+    label: 'design',
+    hue: '#7c5cd6',
+    assignee: 'Sam Lee',
+    column: 0,
   },
   {
-    name: 'In progress',
-    dot: 'bg-[var(--status-in-progress)]',
-    cards: [{ key: 'WR-9', title: 'Set up CI pipeline', label: 'devops', assignee: 'Jordan Ames' }],
+    key: 'WR-14',
+    title: 'API spec for checkout',
+    label: 'backend',
+    hue: '#2f8f83',
+    assignee: 'Alex Kim',
+    column: 0,
   },
   {
-    name: 'Done',
-    dot: 'bg-[var(--success)]',
-    cards: [{ key: 'WR-1', title: 'Project kickoff', label: 'design', assignee: 'Sam Lee' }],
+    key: 'WR-15',
+    title: 'Cart badge count on mobile',
+    label: 'bug',
+    hue: '#c4342b',
+    assignee: 'Jordan Ames',
+    column: 0,
+  },
+  {
+    key: 'WR-9',
+    title: 'Set up CI pipeline',
+    label: 'devops',
+    hue: '#b6610f',
+    assignee: 'Jordan Ames',
+    column: 1,
+  },
+  {
+    key: 'WR-11',
+    title: 'Product image lazy-load',
+    label: 'frontend',
+    hue: '#0e7490',
+    assignee: 'Sam Lee',
+    column: 1,
+  },
+  {
+    key: 'WR-1',
+    title: 'Project kickoff',
+    label: 'design',
+    hue: '#7c5cd6',
+    assignee: 'Sam Lee',
+    column: 2,
   },
 ];
 
-function PreviewCardView({ card }: { card: PreviewCard }) {
-  return (
-    <article className="rounded-lg border border-line bg-surface p-3 shadow-sm">
-      <div className="flex items-center justify-between gap-2">
-        <span className="rounded border border-line px-1 font-mono text-xs leading-4 text-fg-muted">
-          {card.key}
-        </span>
-        <Avatar name={card.assignee} size="xs" />
-      </div>
-      <p className="mt-2 text-xs font-medium leading-snug text-fg">{card.title}</p>
-      <span className="mt-2 inline-block rounded bg-surface-2 px-2 text-xs leading-4 text-fg-muted">
-        {card.label}
-      </span>
-    </article>
-  );
+/** The order in which cards move on; each step moves one card to the next column. */
+const ORDER = ['WR-9', 'WR-12', 'WR-11', 'WR-14', 'WR-15'];
+const STEP_MS = 2600;
+
+function moveOn(tickets: Ticket[], key: string): Ticket[] {
+  const ticket = tickets.find((t) => t.key === key);
+  if (!ticket) return tickets;
+  const moved = { ...ticket, column: ((ticket.column + 1) % 3) as Column };
+  return [...tickets.filter((t) => t.key !== key), moved];
 }
 
-/** A straight, quiet preview of this product's board (decorative, not interactive). */
+/** A decorative preview of this product's board where a card glides to the next column every
+ * few seconds. It pauses off screen and in a hidden tab, and holds still under reduced motion. */
 export function AuthBoardPreview() {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref);
+  const reduce = useReducedMotion();
+  const [tickets, setTickets] = useState(INITIAL);
+  const [moving, setMoving] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!inView || reduce) return;
+    let step = 0;
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      const key = ORDER[step % ORDER.length] ?? 'WR-9';
+      step += 1;
+      setMoving(key);
+      setTickets((current) => moveOn(current, key));
+    }, STEP_MS);
+    return () => {
+      window.clearInterval(id);
+    };
+  }, [inView, reduce]);
+
   return (
-    <div className="mx-auto w-full max-w-[520px] overflow-hidden rounded-xl border border-line bg-surface shadow-md">
-      <div className="flex min-h-[240px]">
-        <nav
-          aria-hidden="true"
-          className="flex w-11 shrink-0 flex-col items-center gap-3 border-r border-line bg-surface-2 py-3"
-        >
-          <span className="flex size-7 items-center justify-center rounded-md bg-accent text-accent-fg">
-            <LayoutGrid className="size-4" />
-          </span>
-          <List className="size-4 text-fg-subtle" />
-          <Settings2 className="size-4 text-fg-subtle" />
-        </nav>
-        <div className="min-w-0 flex-1">
-          <div className="flex gap-4 border-b border-line px-3 pt-3 text-xs text-fg-muted">
-            <span className="border-b-2 border-accent pb-2 font-medium text-fg">Board</span>
-            <span className="pb-2">Backlog</span>
-            <span className="pb-2">Issues</span>
-          </div>
-          <div className="p-3">
-            <p className="text-sm font-medium text-fg">Website redesign</p>
-            <div className="mt-3 grid grid-cols-3 gap-2">
-              {COLUMNS.map((column) => (
-                <div key={column.name} className="min-w-0 rounded-lg bg-surface-2 p-2">
-                  <p className="mb-2 flex items-center gap-2 text-xs font-medium text-fg-muted">
-                    <span className={`size-2 shrink-0 rounded-full ${column.dot}`} />
-                    <span className="truncate">{column.name}</span>
-                  </p>
-                  <div className="space-y-2">
-                    {column.cards.map((card) => (
-                      <PreviewCardView key={card.key} card={card} />
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+    <div
+      ref={ref}
+      className="w-full max-w-[640px] overflow-hidden rounded-xl bg-surface text-fg shadow-[0_40px_90px_-30px_rgb(0_0_0/0.7)]"
+    >
+      <div className="flex items-center gap-5 border-b border-line px-4 py-3 text-xs text-fg-muted">
+        <span className="text-sm font-semibold text-fg">Website redesign</span>
+        <span>Board</span>
+        <span>Backlog</span>
+        <span>Issues</span>
+        <span className="ml-auto flex items-center gap-1.5">
+          <span className="size-1.5 rounded-full bg-[var(--success)]" />
+          Live
+        </span>
       </div>
+      <LayoutGroup>
+        <div className="grid grid-cols-3 gap-2.5 bg-bg p-3">
+          {COLUMNS.map((column, index) => {
+            const cards = tickets.filter((t) => t.column === index);
+            return (
+              <div key={column.name} className="min-h-[200px] min-w-0 rounded-lg bg-surface-2 p-2">
+                <p className="mb-2 flex items-center gap-2 px-1 text-xs font-semibold text-fg-muted">
+                  <span className={`size-2 shrink-0 rounded-full ${column.dot}`} />
+                  <span className="truncate">{column.name}</span>
+                  <span className="font-medium tabular-nums text-fg-subtle">{cards.length}</span>
+                </p>
+                <div className="grid gap-2">
+                  {cards.map((card) => (
+                    <motion.article
+                      key={card.key}
+                      layoutId={card.key}
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                      onLayoutAnimationComplete={() => {
+                        if (moving === card.key) setMoving(null);
+                      }}
+                      className={`relative grid gap-1.5 rounded-md border bg-surface px-2.5 py-2 ${
+                        moving === card.key ? 'z-10 border-accent shadow-lg' : 'border-line'
+                      }`}
+                    >
+                      <span className="text-xs font-medium leading-snug">{card.title}</span>
+                      <span className="flex items-center gap-1.5 text-[11px] text-fg-muted">
+                        <span className="font-mono">{card.key}</span>
+                        <span
+                          className="rounded px-1.5 text-[10.5px] font-medium leading-4"
+                          style={labelChipStyle(card.hue)}
+                        >
+                          {card.label}
+                        </span>
+                        <span className="ml-auto">
+                          <Avatar name={card.assignee} size="xs" />
+                        </span>
+                      </span>
+                    </motion.article>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </LayoutGroup>
     </div>
   );
 }

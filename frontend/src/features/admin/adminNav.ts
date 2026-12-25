@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react';
+import type { LucideIcon } from '../../components/icons';
 import {
   ArrowLeft,
   Bell,
@@ -11,7 +11,7 @@ import {
   Settings2,
   UserPlus,
   Users,
-} from 'lucide-react';
+} from '../../components/icons';
 
 export type AdminNavItem = {
   id: string;

@@ -1,4 +1,4 @@
-import { LayoutGrid, Plus } from 'lucide-react';
+import { LayoutGrid, Plus } from '../../components/icons';
 import { Link } from 'react-router';
 
 import { Avatar } from '../../components/ui/Avatar';

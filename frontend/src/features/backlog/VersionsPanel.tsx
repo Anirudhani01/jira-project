@@ -1,5 +1,5 @@
 import { useDroppable } from '@dnd-kit/core';
-import { MoreHorizontal, Plus } from 'lucide-react';
+import { MoreHorizontal, Plus } from '../../components/icons';
 
 import { Badge } from '../../components/ui/Badge';
 import { Button, IconButton } from '../../components/ui/Button';

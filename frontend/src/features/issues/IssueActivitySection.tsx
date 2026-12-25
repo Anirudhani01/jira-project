@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays } from 'lucide-react';
+import { ArrowRight, CalendarDays } from '../../components/icons';
 import { createContext, useContext, useMemo, useState, type SyntheticEvent } from 'react';
 
 import { Avatar } from '../../components/ui/Avatar';

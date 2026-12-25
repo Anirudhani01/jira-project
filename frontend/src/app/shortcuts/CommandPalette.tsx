@@ -11,7 +11,7 @@ import {
   Rows3,
   Sun,
   FileText,
-} from 'lucide-react';
+} from '../../components/icons';
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 

@@ -1,4 +1,10 @@
-import { ArrowRightLeft, Bell, MessageSquare, UserPlus, type LucideIcon } from 'lucide-react';
+import {
+  ArrowRightLeft,
+  Bell,
+  MessageSquare,
+  UserPlus,
+  type LucideIcon,
+} from '../../components/icons';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 

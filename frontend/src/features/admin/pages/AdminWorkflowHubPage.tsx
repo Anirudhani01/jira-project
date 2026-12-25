@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight } from '../../../components/icons';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 

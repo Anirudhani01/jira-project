@@ -7,7 +7,7 @@ import {
   Search,
   Settings,
   Users,
-} from 'lucide-react';
+} from '../components/icons';
 import { useState } from 'react';
 
 import { Alert } from '../components/ui/Alert';
