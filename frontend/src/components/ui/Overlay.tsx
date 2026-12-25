@@ -45,8 +45,16 @@ export function DialogContent({
       <DialogPrimitive.Content
         {...props}
         {...(description ? {} : { 'aria-describedby': undefined })}
+        onEscapeKeyDown={(event) => {
+          // Escape inside an open dropdown list (Combobox) closes only the list.
+          if (event.target instanceof Element && event.target.closest('[data-combobox-popup]')) {
+            event.preventDefault();
+          }
+          props.onEscapeKeyDown?.(event);
+        }}
+        // Centred without a transform so dropdown lists (position: fixed) are not clipped.
         className={cn(
-          'fixed left-1/2 top-[8vh] z-50 max-h-[84vh] w-[min(92vw,34rem)] -translate-x-1/2 overflow-y-auto rounded-xl border border-line bg-surface p-5 shadow-lg',
+          'fixed inset-x-0 top-[8vh] z-50 mx-auto max-h-[84vh] w-[min(92vw,34rem)] overflow-y-auto rounded-xl border border-line bg-surface p-5 shadow-lg',
           className,
         )}
       >

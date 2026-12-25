@@ -59,7 +59,10 @@ describe('Combobox', () => {
         'Assignee Bob Stone',
       );
     });
-    expect(screen.queryByRole('listbox')).toBeNull();
+    // The list holds briefly so the check mark is seen, then animates out.
+    await waitFor(() => {
+      expect(screen.queryByRole('listbox')).toBeNull();
+    });
   });
 
   it('matches on the description too and can clear back to the empty choice', async () => {
