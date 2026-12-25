@@ -22,17 +22,23 @@ async def _clean_rate_limits() -> None:
 
 
 async def search(
-    http: httpx.AsyncClient, ctx: Ctx, jql: str, expect: int = 200, **params: str
+    http: httpx.AsyncClient,
+    ctx: Ctx,
+    jql: str,
+    *,
+    expect: int = 200,
+    params: dict[str, str] | None = None,
 ) -> Any:
     response = await http.get(
-        f"/api/v1/orgs/{ctx.slug}/issues", params={"jql": jql, "limit": "100", **params}
+        f"/api/v1/orgs/{ctx.slug}/issues",
+        params={"jql": jql, "limit": "100", **(params or {})},
     )
     assert response.status_code == expect, response.text
     return response
 
 
 async def keys(http: httpx.AsyncClient, ctx: Ctx, jql: str, **params: str) -> list[str]:
-    response = await search(http, ctx, jql, **params)
+    response = await search(http, ctx, jql, params=params)
     return sorted(i["key"] for i in response.json()["items"])
 
 
@@ -140,14 +146,16 @@ async def test_order_by_replaces_sort_and_pages_correctly(ctx: Ctx) -> None:
     ordered = await search(ctx.http, ctx, "ORDER BY key DESC")
     assert [i["key"] for i in ordered.json()["items"]] == ["WEB-3", "WEB-2", "WEB-1"]
     # The jql ordering wins over the sort parameter.
-    wins = await search(ctx.http, ctx, "ORDER BY key", sort="-updated_at")
+    wins = await search(ctx.http, ctx, "ORDER BY key", params={"sort": "-updated_at"})
     assert [i["key"] for i in wins.json()["items"]] == ["WEB-1", "WEB-2", "WEB-3"]
 
-    first = await search(ctx.http, ctx, "ORDER BY key DESC", limit="2")
+    first = await search(ctx.http, ctx, "ORDER BY key DESC", params={"limit": "2"})
     assert [i["key"] for i in first.json()["items"]] == ["WEB-3", "WEB-2"]
     cursor = first.json()["next_cursor"]
     assert cursor
-    second = await search(ctx.http, ctx, "ORDER BY key DESC", limit="2", cursor=cursor)
+    second = await search(
+        ctx.http, ctx, "ORDER BY key DESC", params={"limit": "2", "cursor": cursor}
+    )
     assert [i["key"] for i in second.json()["items"]] == ["WEB-1"]
     assert second.json()["next_cursor"] is None
 
@@ -211,7 +219,7 @@ async def test_queries_never_cross_organizations() -> None:
         first_ctx = Ctx(stack=stack, tenant=first, types={}, priorities={})
         # A label, person or component name from the other org matches nothing here.
         assert await keys(first.http, first_ctx, 'text ~ "Shared title"') == ["WEB-1"]
-        found = await search(first.http, first_ctx, 'summary ~ "Shared"', project="WEB")
+        found = await search(first.http, first_ctx, 'summary ~ "Shared"', params={"project": "WEB"})
         assert len(found.json()["items"]) == 1
 
 

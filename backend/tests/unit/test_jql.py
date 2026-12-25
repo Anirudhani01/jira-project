@@ -3,11 +3,10 @@
 from datetime import UTC, datetime
 
 import pytest
-from sqlalchemy.dialects import postgresql
 
 from app.modules.issues.jql import JqlError, compile_query, parse
 from app.modules.issues.jql.parser import Clause, Group, Not
-from tests.unit.jql_support import params_of, sql_of
+from tests.unit.jql_support import POSTGRES, params_of, sql_of
 
 NOW = datetime(2026, 12, 25, 12, 0, tzinfo=UTC)
 
@@ -225,4 +224,4 @@ def test_every_documented_field_compiles() -> None:
 def test_compiled_sql_targets_postgres() -> None:
     compiled = compile_query(parse("labels = bug"))
     assert compiled.condition is not None
-    assert "issue_labels" in str(compiled.condition.compile(dialect=postgresql.dialect()))
+    assert "issue_labels" in str(compiled.condition.compile(dialect=POSTGRES))
