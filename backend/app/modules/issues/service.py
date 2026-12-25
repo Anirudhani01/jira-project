@@ -44,6 +44,7 @@ from app.modules.identity.deps import IdentityServices
 from app.modules.identity.directory import visible_users
 from app.modules.issues import rank as ranking
 from app.modules.issues import repository, story_points_policy
+from app.modules.issues.jql import CompiledQuery, JqlError, compile_query, parse
 from app.modules.issues.list_sort import decode_list_cursor, encode_list_cursor
 from app.modules.issues.models import Component, Issue, Label
 from app.modules.issues.repository import IssueFilter, NewIssue
@@ -93,6 +94,25 @@ def version_conflict() -> AppError:
 
 def invalid_field(field: str, code: str, message: str) -> AppError:
     return AppError(422, code, message, errors=[{"field": f"body.{field}", "message": message}])
+
+
+def invalid_query(error: JqlError) -> AppError:
+    return AppError(
+        422,
+        "invalid_query",
+        error.message,
+        errors=[{"field": "query.jql", "message": error.message, "position": str(error.position)}],
+    )
+
+
+def compile_jql(text: str | None) -> CompiledQuery | None:
+    """The compiled form of a ``jql`` parameter, or ``None`` when it is empty."""
+    if text is None or not text.strip():
+        return None
+    try:
+        return compile_query(parse(text))
+    except JqlError as error:
+        raise invalid_query(error) from None
 
 
 def invalid_cursor() -> AppError:

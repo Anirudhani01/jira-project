@@ -701,6 +701,8 @@ class IssueFilter:
     backlog_only: bool = False
     updated_since: datetime | None = None
     q: str | None = None
+    # A compiled JQL query, ANDed with every other filter.
+    jql: ColumnElement[bool] | None = None
 
 
 def _view_query() -> Any:
@@ -814,6 +816,8 @@ def _filter_conditions(filters: IssueFilter) -> list[ColumnElement[bool]]:
     if filters.q:
         conditions.append(_search_condition(filters.q))
     conditions += _attachment_conditions(filters)
+    if filters.jql is not None:
+        conditions.append(filters.jql)
     if filters.backlog_only:
         conditions.append(Issue.sprint_id.is_(None))
     elif filters.sprint_id is not None:

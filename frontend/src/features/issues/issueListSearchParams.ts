@@ -9,6 +9,7 @@ export const ISSUE_LIST_FILTER_KEYS = [
   'label',
   'component',
   'sprint',
+  'jql',
 ] as const;
 
 export const ISSUE_LIST_QUERY_KEY = 'q' as const;

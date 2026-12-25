@@ -14,6 +14,7 @@ import { DesignPage } from './DesignPage';
 import { BacklogPage } from '../features/backlog/BacklogPage';
 import { BoardPage } from '../features/board/BoardPage';
 import { IssueListPage } from '../features/issues/IssueListPage';
+import { OrgIssuesPage } from '../features/issues/OrgIssuesPage';
 import { ProjectKeyRedirect } from '../features/projects/ProjectKeyRedirect';
 import { ProjectPage } from '../features/projects/ProjectPage';
 import { ProjectSummaryPage } from '../features/projects/ProjectSummaryPage';
@@ -76,6 +77,7 @@ export const appShellChildRoutes: RouteObject[] = [
               { path: 'backlog', element: <BacklogPage /> },
             ],
           },
+          { path: 'issues', element: <OrgIssuesPage /> },
           { path: 'issues/:issueKey', element: <IssueDetailPage /> },
         ],
       },

@@ -468,7 +468,9 @@ export interface paths {
         };
         /**
          * List Issues
-         * @description Issues of the projects the caller can view, filters combined with AND.
+         * @description Issues of the projects the caller can view, filters combined with AND. ``jql`` is a
+         *     query such as ``status = Done AND assignee = currentUser() ORDER BY updated DESC``;
+         *     an ``ORDER BY`` in it replaces ``sort``.
          */
         get: operations["list_issues_api_v1_orgs__org_slug__issues_get"];
         put?: never;
@@ -1941,6 +1943,10 @@ export interface components {
         FilterParams: {
             /** Assignee */
             assignee?: string | null;
+            /** Component */
+            component?: string | null;
+            /** Jql */
+            jql?: string | null;
             /** Label */
             label?: string | null;
             /** Priority */
@@ -4045,6 +4051,7 @@ export interface operations {
                 sprint?: string | null;
                 updated_since?: string | null;
                 q?: string | null;
+                jql?: string | null;
                 sort?: "-updated_at" | "updated_at" | "-created_at" | "created_at" | "-key" | "key" | "-priority" | "priority" | "-status" | "status";
                 cursor?: string | null;
                 limit?: number;
