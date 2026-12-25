@@ -16,17 +16,14 @@ export function OrgRecentlyOpenedCard({ orgSlug }: { orgSlug: string }) {
 
   return (
     <section aria-labelledby="recently-opened-title" className="space-y-3">
-      <h2
-        id="recently-opened-title"
-        className="text-base font-semibold text-[var(--org-dash-text)]"
-      >
+      <h2 id="recently-opened-title" className="text-base font-semibold text-fg">
         Recently opened
       </h2>
       {issues.length === 0 ? (
-        <p className="text-sm text-[var(--org-dash-muted)]">Issues you open appear here.</p>
+        <p className="text-sm text-fg-subtle">Issues you open appear here.</p>
       ) : (
         <Card className="org-dash-card overflow-hidden">
-          <ul className="divide-y divide-[var(--org-dash-border)]">
+          <ul className="divide-y divide-line">
             {issues.map((issue) => {
               const project = projects.data?.find((p) => issue.key.startsWith(`${p.key}-`));
               return (
@@ -35,13 +32,11 @@ export function OrgRecentlyOpenedCard({ orgSlug }: { orgSlug: string }) {
                     to={`/o/${orgSlug}/issues/${issue.key}`}
                     className="flex items-center gap-4 px-5 py-3 text-sm no-underline hover:bg-surface-hover focus-visible:bg-surface-hover"
                   >
-                    <span className="w-24 shrink-0 font-mono text-[13px] text-[var(--org-dash-link)]">
+                    <span className="w-24 shrink-0 font-mono text-[13px] text-link">
                       {issue.key}
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-[var(--org-dash-text)]">
-                      {project?.name ?? ''}
-                    </span>
-                    <span className="shrink-0 text-[13px] text-[var(--org-dash-muted)]">
+                    <span className="min-w-0 flex-1 truncate text-fg">{project?.name ?? ''}</span>
+                    <span className="shrink-0 text-[13px] text-fg-subtle">
                       {project ? boardTypeLabel(project.board_type) : ''}
                     </span>
                   </Link>

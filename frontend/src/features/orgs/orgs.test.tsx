@@ -207,10 +207,10 @@ describe('OrgHomePage', () => {
     renderApp('/o/acme');
     const totals = await screen.findByLabelText('Organization totals');
     await waitFor(() => {
-      expect(totals).toHaveTextContent('2 projects');
+      expect(totals).toHaveTextContent(/Projects\s*2/);
     });
-    expect(totals).toHaveTextContent('7 issues');
-    expect(totals).toHaveTextContent('2 members');
+    expect(totals).toHaveTextContent(/Issues in play\s*7/);
+    expect(totals).toHaveTextContent(/Members\s*2/);
   });
 
   it('lists projects in a table with real progress and the active sprint', async () => {
@@ -235,7 +235,7 @@ describe('OrgHomePage', () => {
         }),
       'GET /orgs/acme/members': () => json({ items: [MEMBER_A, MEMBER_B] }),
     });
-    renderApp('/o/acme');
+    renderApp('/o/acme?view=list');
     const table = await screen.findByRole('table', { name: 'Projects' });
     const rowOf = (name: string) => {
       const row = within(table)
@@ -263,13 +263,14 @@ describe('OrgHomePage', () => {
     });
     renderApp('/o/acme');
     const user = userEvent.setup();
-    expect(await screen.findByRole('table', { name: 'Projects' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Grid view' }));
+    // Cards are the default (M2.5); the table stays one click away.
     expect(await screen.findByText('The public site')).toBeInTheDocument();
     expect(screen.queryByRole('table', { name: 'Projects' })).toBeNull();
     expect(await screen.findByText('4 issues · 1 member')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'List view' }));
     expect(await screen.findByRole('table', { name: 'Projects' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Grid view' }));
+    expect(await screen.findByText('The public site')).toBeInTheDocument();
   });
 
   it('lists the issues the user opened under Recently opened', async () => {

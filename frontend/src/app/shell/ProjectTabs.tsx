@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '../../components/ui/Overlay';
 import { useProject } from '../../features/projects/api';
+import { Breadcrumbs } from '../../components/ui/Navigation';
 import { cn } from '../../lib/cn';
 
 import { useStarred } from './navPrefs';
@@ -45,15 +46,10 @@ export function ProjectTabs() {
     <div className="border-b border-line bg-surface px-4 pt-3 sm:px-6 lg:px-8">
       {tabsOnly ? null : (
         <>
-          <p className="text-xs text-fg-muted">
-            <Link to={`/o/${org}`} className="underline underline-offset-2">
-              Projects
-            </Link>{' '}
-            / {name}
-          </p>
+          <Breadcrumbs items={[{ label: 'Projects', to: `/o/${org}` }, { label: name }]} />
           <div className="mt-1 flex items-center gap-2">
             <Avatar name={name} size="md" className="rounded-md" />
-            <h1 className="truncate text-xl font-medium">{name}</h1>
+            <h1 className="truncate text-xl font-semibold">{name}</h1>
             <span className="font-mono text-xs text-fg-muted">{projectKey}</span>
             <IconButton
               label={starred ? `Unstar ${name}` : `Star ${name}`}

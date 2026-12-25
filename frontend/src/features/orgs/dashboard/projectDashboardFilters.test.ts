@@ -44,13 +44,13 @@ describe('projectDashboardFiltersActive', () => {
 });
 
 describe('parseProjectDashboardFilters', () => {
-  it('shows the table by default and the cards only when asked', () => {
-    expect(parseProjectDashboardFilters(new URLSearchParams('')).view).toBe('list');
-    expect(parseProjectDashboardFilters(new URLSearchParams('view=list')).view).toBe('list');
+  it('shows the project cards by default and the table only when asked', () => {
+    expect(parseProjectDashboardFilters(new URLSearchParams('')).view).toBe('grid');
     expect(parseProjectDashboardFilters(new URLSearchParams('view=grid')).view).toBe('grid');
+    expect(parseProjectDashboardFilters(new URLSearchParams('view=list')).view).toBe('list');
     expect(
       projectDashboardNonQueryFiltersActive(
-        parseProjectDashboardFilters(new URLSearchParams('view=grid')),
+        parseProjectDashboardFilters(new URLSearchParams('view=list')),
       ),
     ).toBe(true);
   });

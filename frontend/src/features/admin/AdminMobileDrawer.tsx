@@ -47,7 +47,7 @@ export function AdminMobileDrawer({
         }}
       />
       <aside
-        className="relative flex h-full w-[min(100%,16.5rem)] flex-col border-r border-[var(--admin-border)] bg-[var(--admin-surface)] shadow-lg"
+        className="relative flex h-full w-[min(100%,16.5rem)] flex-col border-r border-line bg-surface shadow-lg"
         aria-label="Administration navigation"
       >
         <AdminSidebarNav

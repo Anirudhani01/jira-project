@@ -12,10 +12,9 @@ import {
 function linkClass(isActive: boolean) {
   return cn(
     'flex items-center gap-3 rounded-lg px-3 py-2 text-sm no-underline outline-none transition-colors',
-    'text-[var(--admin-muted)] hover:bg-[var(--admin-accent-soft)] hover:text-[var(--admin-text)]',
-    'focus-visible:ring-2 focus-visible:ring-[var(--admin-accent)] focus-visible:ring-offset-1',
-    isActive &&
-      'bg-[var(--admin-accent-soft)] font-medium text-[var(--admin-accent-on-soft)] hover:text-[var(--admin-accent-on-soft)]',
+    'text-fg-subtle hover:bg-accent-soft hover:text-fg',
+    'focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1',
+    isActive && 'bg-accent-soft font-medium text-accent-on-soft hover:text-accent-on-soft',
   );
 }
 
@@ -53,14 +52,14 @@ export function AdminSidebarNav({
 
   return (
     <div className="flex h-full flex-col gap-5 p-3">
-      <div className="space-y-1 border-b border-[var(--admin-border)] pb-4">
-        <p className="px-3 text-xs font-medium text-[var(--admin-muted)]">Administration</p>
-        <p className="truncate px-3 text-sm font-medium text-[var(--admin-text)]">{orgName}</p>
+      <div className="space-y-1 border-b border-line pb-4">
+        <p className="px-3 text-xs font-medium text-fg-subtle">Administration</p>
+        <p className="truncate px-3 text-sm font-medium text-fg">{orgName}</p>
         <NavLink
           to={back.to}
           className={cn(
             linkClass(false),
-            'mt-2 font-medium text-[var(--admin-accent-on-soft)] hover:text-[var(--admin-accent-hover)]',
+            'mt-2 font-medium text-accent-on-soft hover:text-accent-hover',
           )}
           onClick={onNavigate}
         >
@@ -71,7 +70,7 @@ export function AdminSidebarNav({
       <nav aria-label="Administration" className="flex flex-1 flex-col gap-5 overflow-y-auto">
         {groups.map((group) => (
           <div key={group.id}>
-            <p className="mb-2 px-3 text-xs font-medium text-[var(--admin-muted)]">{group.label}</p>
+            <p className="mb-2 px-3 text-xs font-medium text-fg-subtle">{group.label}</p>
             <div className="flex flex-col gap-0.5">
               {group.items.map((item) => (
                 <NavItemLink key={item.id} item={item} {...(onNavigate ? { onNavigate } : {})} />

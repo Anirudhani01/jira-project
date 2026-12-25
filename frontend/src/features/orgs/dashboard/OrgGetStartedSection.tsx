@@ -24,21 +24,14 @@ function Step({
 }) {
   const content = (
     <>
-      <Icon className="size-4 shrink-0 text-[var(--org-dash-muted)]" aria-hidden />
+      <Icon className="size-4 shrink-0 text-fg-subtle" aria-hidden />
       <span className="min-w-0 flex-1">
-        <h3
-          className={cn(
-            'text-sm font-medium',
-            disabled ? 'text-[var(--org-dash-muted)]' : 'text-[var(--org-dash-text)]',
-          )}
-        >
+        <h3 className={cn('text-sm font-medium', disabled ? 'text-fg-subtle' : 'text-fg')}>
           {title}
         </h3>
-        <p className="text-sm text-[var(--org-dash-muted)]">{description}</p>
+        <p className="text-sm text-fg-subtle">{description}</p>
       </span>
-      {disabled ? null : (
-        <ChevronRight className="size-4 shrink-0 text-[var(--org-dash-muted)]" aria-hidden />
-      )}
+      {disabled ? null : <ChevronRight className="size-4 shrink-0 text-fg-subtle" aria-hidden />}
     </>
   );
 
@@ -88,11 +81,11 @@ export function OrgGetStartedSection({
 
   return (
     <section aria-labelledby="get-started-title" className="space-y-3">
-      <h2 id="get-started-title" className="text-base font-medium text-[var(--org-dash-text)]">
+      <h2 id="get-started-title" className="text-base font-semibold text-fg">
         Get started
       </h2>
       <Card className="org-dash-card overflow-hidden">
-        <ul className="divide-y divide-[var(--org-dash-border)]">
+        <ul className="divide-y divide-line">
           {hasProject ? null : (
             <Step
               icon={FolderKanban}

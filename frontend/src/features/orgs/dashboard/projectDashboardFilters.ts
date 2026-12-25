@@ -18,7 +18,7 @@ export const DEFAULT_PROJECT_DASHBOARD_FILTERS: ProjectDashboardFilters = {
   boardType: 'all',
   status: 'active',
   sort: 'name-asc',
-  view: 'list', // the table; 'grid' shows project cards
+  view: 'grid', // project cards by default (M2.5); 'list' shows the table
 };
 
 export function parseProjectDashboardFilters(params: URLSearchParams): ProjectDashboardFilters {
@@ -36,7 +36,8 @@ export function parseProjectDashboardFilters(params: URLSearchParams): ProjectDa
       status === 'archived' || status === 'all' ? status : DEFAULT_PROJECT_DASHBOARD_FILTERS.status,
     sort:
       sort === 'name-desc' || sort === 'key-asc' ? sort : DEFAULT_PROJECT_DASHBOARD_FILTERS.sort,
-    view: view === 'grid' ? 'grid' : DEFAULT_PROJECT_DASHBOARD_FILTERS.view,
+    view:
+      view === 'list' ? 'list' : view === 'grid' ? 'grid' : DEFAULT_PROJECT_DASHBOARD_FILTERS.view,
   };
 }
 

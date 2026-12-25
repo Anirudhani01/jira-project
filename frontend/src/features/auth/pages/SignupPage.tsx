@@ -60,7 +60,7 @@ function SignupClosed() {
   return (
     <AuthLayout>
       <section aria-labelledby="signup-closed" className="space-y-4">
-        <h1 id="signup-closed" className="text-2xl font-medium text-fg">
+        <h1 id="signup-closed" className="text-2xl font-semibold text-fg">
           Sign-up is closed
         </h1>
         <p className="text-fg-muted">
@@ -99,7 +99,7 @@ function SignupForm() {
     return (
       <AuthLayout>
         <section aria-labelledby="signup-done" className="space-y-4">
-          <h1 id="signup-done" className="text-2xl font-medium text-fg">
+          <h1 id="signup-done" className="text-2xl font-semibold text-fg">
             Check your email
           </h1>
           <p role="status" className="text-fg-muted">
@@ -121,7 +121,7 @@ function SignupForm() {
   return (
     <AuthLayout>
       <section aria-labelledby="signup-title" className="space-y-6">
-        <h1 id="signup-title" className="text-2xl font-medium text-fg">
+        <h1 id="signup-title" className="text-2xl font-semibold text-fg">
           Create an account
         </h1>
         <form onSubmit={(e) => void onSubmit(e)} noValidate className="space-y-4">

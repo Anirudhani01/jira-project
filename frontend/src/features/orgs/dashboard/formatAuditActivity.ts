@@ -20,7 +20,14 @@ export function describeAuditEvent(event: AuditEvent, membersById: Map<string, s
   const actor = event.actor_user_id
     ? (membersById.get(event.actor_user_id) ?? 'A team member')
     : 'System';
-  const action = event.action.replaceAll('.', ' ').replaceAll('_', ' ');
   const detail = auditTargetDetail(event);
+  // "project.archived" reads as "archived project LOAD" when the verb is one past-tense word;
+  // anything else keeps the literal event name, so no event is ever mislabelled.
+  const [subject, verb, ...rest] = event.action.split('.');
+  if (subject && verb && rest.length === 0 && /^[a-z]+ed$/.test(verb)) {
+    const object = subject.replaceAll('_', ' ');
+    return `${actor} ${verb} ${object}${detail ? ` ${detail}` : ''}`;
+  }
+  const action = event.action.replaceAll('.', ' ').replaceAll('_', ' ');
   return `${actor} ${action}${detail ? ` (${detail})` : ''}`;
 }

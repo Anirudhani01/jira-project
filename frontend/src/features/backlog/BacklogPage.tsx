@@ -404,7 +404,7 @@ export function BacklogPage() {
   return (
     <section aria-labelledby="backlog-title" className="space-y-4 pb-20">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 id="backlog-title" className="text-2xl font-medium">
+        <h1 id="backlog-title" className="text-2xl font-semibold">
           {loaded.project_key} backlog
         </h1>
         <Link

@@ -34,9 +34,9 @@ export function AdminShellLayout() {
         permissions={permissions}
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center gap-2 border-b border-[var(--admin-border)] bg-[var(--admin-surface)] px-4 py-2 lg:hidden">
+        <div className="flex items-center gap-2 border-b border-line bg-surface px-4 py-2 lg:hidden">
           <AdminMobileMenuButton />
-          <span className="text-sm font-medium text-[var(--admin-text)]">Administration</span>
+          <span className="text-sm font-medium text-fg">Administration</span>
         </div>
         <AdminBreadcrumbs orgSlug={org.data.slug} orgName={org.data.name} />
         <div className="admin-page min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">

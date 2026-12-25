@@ -65,7 +65,7 @@ export function AuditFilters({
   return (
     <div className="space-y-3">
       <div
-        className="flex flex-col gap-3 text-sm text-[var(--admin-text)] sm:flex-row sm:flex-wrap sm:items-end sm:gap-4"
+        className="flex flex-col gap-3 text-sm text-fg sm:flex-row sm:flex-wrap sm:items-end sm:gap-4"
         role="group"
         aria-label="Filters"
       >

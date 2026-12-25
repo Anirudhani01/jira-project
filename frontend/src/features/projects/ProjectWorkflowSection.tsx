@@ -34,7 +34,7 @@ function WorkflowReadOnlyTables({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 id="workflow-title" className="text-lg font-medium text-fg">
+            <h2 id="workflow-title" className="text-lg font-semibold text-fg">
               {data.name}
             </h2>
             <Badge tone="neutral">View only</Badge>

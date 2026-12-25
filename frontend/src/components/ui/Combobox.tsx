@@ -30,6 +30,9 @@ interface BaseProps {
   onSearch?: (query: string) => void;
   loading?: boolean;
   className?: string;
+  /** `field` (default): bordered form control. `quiet`: borderless until hovered, for
+   * property panels where every value is an inline control (issue Details). */
+  appearance?: 'field' | 'quiet';
   /** Lets a form focus the control when it holds the first invalid value. */
   triggerRef?: Ref<HTMLButtonElement>;
 }
@@ -50,7 +53,16 @@ export type ComboboxProps = SingleProps | MultiProps;
 /** Searchable picker (single or multi). The trigger is a `combobox` button named by its
  * label; the list is a `listbox` with keyboard navigation (cmdk). */
 export function Combobox({ triggerRef, ...props }: ComboboxProps) {
-  const { label, options, disabled, error, onSearch, loading, className } = props;
+  const {
+    label,
+    options,
+    disabled,
+    error,
+    onSearch,
+    loading,
+    className,
+    appearance = 'field',
+  } = props;
   const clearLabel = props.multiple ? undefined : props.clearLabel;
   const [open, setOpen] = useState(false);
   const labelId = useId();
@@ -97,8 +109,11 @@ export function Combobox({ triggerRef, ...props }: ComboboxProps) {
             aria-describedby={error ? errorId : undefined}
             disabled={disabled}
             className={cn(
-              'flex h-8 w-full items-center justify-between gap-2 rounded-md border border-control bg-surface px-3 text-left text-sm hover:border-fg-subtle disabled:opacity-60',
-              error && 'border-danger',
+              'flex h-8 w-full items-center justify-between gap-2 rounded-md px-3 text-left text-sm disabled:opacity-60',
+              appearance === 'quiet'
+                ? 'border border-transparent px-2 hover:bg-surface-hover data-[state=open]:bg-surface-hover'
+                : 'border border-control bg-surface hover:border-fg-subtle',
+              error && 'border-danger-border',
             )}
           >
             <span id={valueId} className="flex min-w-0 items-center gap-2">

@@ -19,7 +19,7 @@ import {
 import { cn } from '../../lib/cn';
 import type { Board, Issue } from '../../lib/api/types';
 
-import { allowedColumnIds } from './boardState';
+import { allowedColumnIds, findCard } from './boardState';
 
 export interface IssueCardProps {
   card: Issue;
@@ -43,7 +43,7 @@ function LabelChip({
   if (boardChrome) {
     return (
       <span
-        className="board-issue-label max-w-[5.5rem] truncate rounded px-2 py-0.5 text-xs font-medium"
+        className="board-issue-label max-w-[9rem] truncate rounded-sm px-2 py-0.5 text-xs font-medium"
         style={{
           backgroundColor: `color-mix(in srgb, ${color} 14%, var(--surface))`,
           color: 'var(--fg)',
@@ -93,7 +93,7 @@ function IssueCardMoveMenu({
           size="sm"
           className={cn(
             boardChrome
-              ? 'board-issue-menu shrink-0 text-[var(--board-muted)]'
+              ? 'board-issue-menu shrink-0 text-fg-subtle'
               : 'opacity-0 group-hover:opacity-100 focus:opacity-100 data-[state=open]:opacity-100',
             className,
           )}
@@ -140,7 +140,7 @@ function DragHandle({
       className={cn(
         'shrink-0 cursor-grab rounded p-0.5 text-fg-subtle hover:bg-surface-hover active:cursor-grabbing',
         boardChrome
-          ? 'board-issue-drag absolute left-px top-3.5 p-0 text-[var(--board-muted)] hover:bg-[var(--board-accent-soft)]'
+          ? 'board-issue-drag absolute left-px top-3.5 p-0 text-fg-subtle hover:bg-accent-soft'
           : 'mt-0.5',
       )}
       aria-label={dragLabel}
@@ -180,17 +180,33 @@ export function IssueCard({
     ? issueDetailLinkProps(org, card.parent.key, location)
     : null;
 
+  const activeKey = droppable.active ? String(droppable.active.id) : null;
+  const activeAt = activeKey ? findCard(board, activeKey) : null;
+  const hereAt = findCard(board, card.key);
+  // Dropping on a card inserts before it, or after it when moving down its own column
+  // (BoardPage.onDragEnd); the insertion line shows exactly that position.
+  const insertBelow =
+    activeAt !== null &&
+    hereAt !== null &&
+    activeAt.columnIndex === hereAt.columnIndex &&
+    activeAt.index < hereAt.index;
+  const showInsertion =
+    !overlay && droppable.isOver && activeKey !== null && activeKey !== card.key;
   const cardShellClass = cn(
-    'group text-sm transition-shadow',
+    'group relative text-sm transition-[box-shadow,border-color,opacity]',
     boardChrome
-      ? 'board-issue-card relative rounded-[10px] border border-[var(--board-border)] bg-[var(--board-surface)] p-3 pl-4 shadow-[0_1px_2px_rgb(15_23_42/6%)]'
+      ? 'board-issue-card rounded-lg border border-line bg-surface p-3 pl-4 shadow-sm hover:border-line-strong hover:shadow-md'
       : 'rounded-md border border-line bg-surface p-3 shadow-sm',
-    !overlay && draggable.isDragging && 'pointer-events-none opacity-40 shadow-none',
+    overlay &&
+      'rotate-[1.5deg] cursor-grabbing border-accent-border shadow-lg ring-1 ring-accent/25',
     !overlay &&
-      droppable.isOver &&
-      (boardChrome
-        ? 'border-[var(--board-accent)] ring-1 ring-[var(--board-accent)]/30'
-        : 'border-accent ring-1 ring-accent/30'),
+      draggable.isDragging &&
+      'pointer-events-none border-dashed border-accent-border bg-accent-soft/50 opacity-60 shadow-none',
+    showInsertion &&
+      cn(
+        'before:pointer-events-none before:absolute before:inset-x-1 before:h-0.5 before:rounded-full before:bg-accent',
+        insertBelow ? 'before:-bottom-[5px]' : 'before:-top-[5px]',
+      ),
   );
 
   const footerMeta = (
@@ -202,9 +218,7 @@ export function IssueCard({
           aria-label={`${String(card.story_points)} story points`}
           className={cn(
             'ml-auto rounded-full px-2 text-xs font-medium',
-            boardChrome
-              ? 'bg-[var(--board-accent-soft)] text-[var(--board-muted)]'
-              : 'bg-surface-2 text-fg-muted',
+            boardChrome ? 'bg-accent-soft text-fg-subtle' : 'bg-surface-2 text-fg-muted',
           )}
         >
           {card.story_points}
@@ -214,9 +228,7 @@ export function IssueCard({
         <LabelChip key={label.id} name={label.name} color={label.color} boardChrome={boardChrome} />
       ))}
       {card.labels.length > 3 ? (
-        <span
-          className={cn('text-xs', boardChrome ? 'text-[var(--board-muted)]' : 'text-fg-muted')}
-        >
+        <span className={cn('text-xs', boardChrome ? 'text-fg-subtle' : 'text-fg-muted')}>
           +{card.labels.length - 3}
         </span>
       ) : null}
@@ -241,47 +253,69 @@ export function IssueCard({
             boardChrome
           />
         ) : null}
-        <div className="flex min-h-[3.5rem] min-w-0 flex-col gap-2">
-          <div className="flex items-center gap-2">
-            <TypeIcon kind={card.type.kind} name={card.type.name} className="size-4 shrink-0" />
+        <div className="flex min-w-0 flex-col gap-2">
+          <div className="flex items-start gap-1">
             <Link
               {...detailLink}
-              className="board-issue-key truncate font-mono text-xs font-medium no-underline outline-none hover:underline focus-visible:ring-2 focus-visible:ring-[var(--board-accent)]"
+              className="board-issue-summary line-clamp-2 flex-1 text-sm font-medium leading-snug text-fg no-underline outline-none hover:text-link focus-visible:ring-2 focus-visible:ring-accent"
             >
-              {card.key}
+              {card.summary}
             </Link>
-            <span className="ml-auto flex shrink-0 items-center gap-1">
-              <PriorityIcon name={card.priority.name} className="opacity-90 [&_svg]:size-4" />
-              {canMove && !overlay ? (
-                <IssueCardMoveMenu
-                  card={card}
-                  board={board}
-                  allowed={allowed}
-                  currentColumnId={current?.id}
-                  onMoveTo={onMoveTo}
-                  detailLink={detailLink}
-                  boardChrome
-                />
-              ) : null}
-            </span>
+            {canMove && !overlay ? (
+              <IssueCardMoveMenu
+                card={card}
+                board={board}
+                allowed={allowed}
+                currentColumnId={current?.id}
+                onMoveTo={onMoveTo}
+                detailLink={detailLink}
+                boardChrome
+                className="-mr-1 -mt-1"
+              />
+            ) : null}
           </div>
-          <Link
-            {...detailLink}
-            className="board-issue-summary line-clamp-2 text-sm font-medium leading-snug text-[var(--board-text)] no-underline outline-none hover:text-[var(--board-link)] focus-visible:ring-2 focus-visible:ring-[var(--board-accent)]"
-          >
-            {card.summary}
-          </Link>
           {card.parent && parentDetailLink ? (
             <Link
               {...parentDetailLink}
-              className="inline-flex max-w-full items-center gap-1 truncate rounded bg-[var(--board-accent-soft)] px-2 py-0.5 text-xs font-medium text-[var(--board-link)] no-underline hover:underline"
+              className="inline-flex max-w-full items-center gap-1 truncate rounded-sm bg-accent-soft px-2 py-0.5 text-xs font-medium text-link no-underline hover:underline"
               title={card.parent.summary}
             >
               <span className="font-mono">{card.parent.key}</span>
-              <span className="truncate text-[var(--board-muted)]">{card.parent.summary}</span>
+              <span className="truncate text-fg-subtle">{card.parent.summary}</span>
             </Link>
           ) : null}
-          <div className="mt-auto flex flex-wrap items-center gap-2">{footerMeta}</div>
+          {card.labels.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {card.labels.slice(0, 3).map((label) => (
+                <LabelChip key={label.id} name={label.name} color={label.color} boardChrome />
+              ))}
+              {card.labels.length > 3 ? (
+                <span className="text-xs text-fg-subtle">+{card.labels.length - 3}</span>
+              ) : null}
+            </div>
+          ) : null}
+          <div className="flex min-w-0 items-center gap-2">
+            <TypeIcon kind={card.type.kind} name={card.type.name} className="size-4 shrink-0" />
+            <Link
+              {...detailLink}
+              className="board-issue-key truncate font-mono text-xs font-medium text-fg-subtle no-underline outline-none hover:text-link hover:underline focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              {card.key}
+            </Link>
+            <PriorityIcon name={card.priority.name} className="shrink-0 [&_svg]:size-4" />
+            {card.story_points !== null ? (
+              <span
+                title="Story points"
+                aria-label={`${String(card.story_points)} story points`}
+                className="rounded-full bg-surface-2 px-2 text-xs font-medium text-fg-muted"
+              >
+                {card.story_points}
+              </span>
+            ) : null}
+            <span className="ml-auto shrink-0">
+              {card.assignee ? <Avatar name={card.assignee.display_name} size="xs" /> : null}
+            </span>
+          </div>
         </div>
       </li>
     );

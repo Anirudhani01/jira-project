@@ -8,7 +8,7 @@ import { Combobox, type ComboOption } from '../../components/ui/Combobox';
 import { FormError, SubmitButton } from '../../components/ui/Form';
 import { Field, Input, Textarea } from '../../components/ui/Input';
 import { PriorityIcon, TypeIcon } from '../../components/ui/IssueIcons';
-import { Dialog, DialogContent } from '../../components/ui/Overlay';
+import { Dialog, DialogContent, DialogFooter } from '../../components/ui/Overlay';
 import { useToast } from '../../components/ui/Toast';
 import { UxSlowHint } from '../../components/ux';
 import { ApiError } from '../../lib/api/errors';
@@ -241,180 +241,195 @@ export function CreateIssueDialog({
         title="Create issue"
         description={`New issue in project ${project}.`}
         className="w-[min(94vw,40rem)]"
+        onOpenAutoFocus={(event) => {
+          // Start in Summary, the one field everybody fills (not on the close button).
+          event.preventDefault();
+          summaryRef.current?.focus();
+        }}
       >
-        <form onSubmit={submit} noValidate className="space-y-4">
+        <form onSubmit={submit} noValidate className="space-y-6">
           <FormError>{formFailure}</FormError>
-          <Combobox
-            label="Type"
-            options={issueTypes.map((t) => ({
-              value: t.id,
-              label: t.name,
-              icon: <TypeIcon kind={t.kind} name={t.name} />,
-            }))}
-            value={effectiveType}
-            onChange={setTypeId}
-            loading={types.isPending}
-          />
-          <Field label="Summary" error={summaryError ?? null}>
-            {(props) => (
-              <Input
-                ref={summaryRef}
-                maxLength={255}
-                value={summary}
-                onChange={(e) => {
-                  setSummary(e.target.value);
-                }}
-                {...props}
-              />
-            )}
-          </Field>
-          <Field label="Description">
-            {(props) => (
-              <Textarea
-                maxLength={32000}
-                rows={4}
-                value={description}
-                onChange={(e) => {
-                  setDescription(e.target.value);
-                }}
-                {...props}
-              />
-            )}
-          </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <fieldset className="space-y-4">
+            <legend className="mb-3 text-xs font-semibold text-fg-subtle">Details</legend>
             <Combobox
-              label="Priority"
-              options={issuePriorities.map((p) => ({
-                value: p.id,
-                label: p.name,
-                icon: <PriorityIcon name={p.name} />,
+              label="Type"
+              options={issueTypes.map((t) => ({
+                value: t.id,
+                label: t.name,
+                icon: <TypeIcon kind={t.kind} name={t.name} />,
               }))}
-              value={effectivePriority}
-              onChange={setPriorityId}
-              loading={priorities.isPending}
+              value={effectiveType}
+              onChange={setTypeId}
+              loading={types.isPending}
             />
-            <Combobox
-              label="Assignee"
-              clearLabel="Unassigned"
-              searchPlaceholder="Search people…"
-              emptyText="No matching people"
-              options={(members.data ?? []).map((m) => ({
-                value: m.user_id,
-                label: m.display_name,
-                description: m.email,
-                icon: <Avatar name={m.display_name} size="xs" />,
-              }))}
-              value={assigneeId}
-              onChange={setAssigneeId}
-              loading={members.isPending}
-            />
-            <Combobox
-              label="Tester"
-              clearLabel="No tester"
-              searchPlaceholder="Search people…"
-              emptyText="No matching people"
-              options={(members.data ?? []).map((m) => ({
-                value: m.user_id,
-                label: m.display_name,
-                description: m.email,
-                icon: <Avatar name={m.display_name} size="xs" />,
-              }))}
-              value={testerId}
-              onChange={setTesterId}
-              loading={members.isPending}
-            />
-          </div>
-          <Combobox
-            label={needsParent ? 'Parent (required for a sub-task)' : 'Parent (optional)'}
-            clearLabel="No parent"
-            searchPlaceholder="Search by key or summary…"
-            emptyText={
-              parentQuery.trim()
-                ? `No issues match “${parentQuery.trim()}”`
-                : 'No issues in this project yet'
-            }
-            options={parentOptions}
-            value={parent?.key ?? null}
-            onChange={(key) => {
-              setParent(
-                key === null
-                  ? null
-                  : (search.data?.find((hit) => hit.key === key) ??
-                      (parent?.key === key ? parent : null)),
-              );
-            }}
-            onSearch={setParentQuery}
-            loading={search.isFetching}
-            error={parentError ?? null}
-            triggerRef={parentRef}
-          />
-          {(labels.data ?? []).length > 0 ? (
-            <Combobox
-              label="Labels"
-              multiple
-              placeholder="None"
-              searchPlaceholder="Search labels…"
-              options={(labels.data ?? []).map((l) => ({
-                value: l.id,
-                label: l.name,
-                icon: (
-                  <span
-                    aria-hidden="true"
-                    className="inline-block size-3 rounded-full"
-                    style={{ backgroundColor: l.color }}
-                  />
-                ),
-              }))}
-              value={labelIds}
-              onChange={setLabelIds}
-            />
-          ) : null}
-          {(versions.data ?? []).length > 0 ? (
-            <Combobox
-              label="Fix version"
-              clearLabel="No version"
-              searchPlaceholder="Search versions…"
-              options={(versions.data ?? []).map((v) => ({ value: v.id, label: v.name }))}
-              value={fixVersionId}
-              onChange={setFixVersionId}
-            />
-          ) : null}
-          {policy.status === 'conflict' ? (
-            <StoryPointsConflictBanner org={org} projectKey={project} />
-          ) : null}
-          {showStoryPointsField ? (
-            <Field
-              label="Story points (optional)"
-              hint={`Whole numbers 0–${String(pointsMax)} for this project.`}
-              error={pointsError ?? null}
-            >
+            <Field label="Summary" required error={summaryError ?? null}>
               {(props) => (
                 <Input
-                  ref={pointsRef}
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  max={pointsMax}
-                  step={1}
-                  disabled={storyPointsPending}
-                  value={points}
+                  ref={summaryRef}
+                  required
+                  maxLength={255}
+                  value={summary}
                   onChange={(e) => {
-                    setPoints(e.target.value);
+                    setSummary(e.target.value);
                   }}
                   {...props}
                 />
               )}
             </Field>
-          ) : storyPointsPending ? (
-            <p className="text-sm text-fg-muted">Loading estimate policy…</p>
-          ) : null}
+            <Field label="Description">
+              {(props) => (
+                <Textarea
+                  maxLength={32000}
+                  rows={4}
+                  value={description}
+                  onChange={(e) => {
+                    setDescription(e.target.value);
+                  }}
+                  {...props}
+                />
+              )}
+            </Field>
+          </fieldset>
+          <fieldset className="space-y-4">
+            <legend className="mb-3 text-xs font-semibold text-fg-subtle">Assignment</legend>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Combobox
+                label="Priority"
+                options={issuePriorities.map((p) => ({
+                  value: p.id,
+                  label: p.name,
+                  icon: <PriorityIcon name={p.name} />,
+                }))}
+                value={effectivePriority}
+                onChange={setPriorityId}
+                loading={priorities.isPending}
+              />
+              <Combobox
+                label="Assignee"
+                clearLabel="Unassigned"
+                searchPlaceholder="Search people…"
+                emptyText="No matching people"
+                options={(members.data ?? []).map((m) => ({
+                  value: m.user_id,
+                  label: m.display_name,
+                  description: m.email,
+                  icon: <Avatar name={m.display_name} size="xs" />,
+                }))}
+                value={assigneeId}
+                onChange={setAssigneeId}
+                loading={members.isPending}
+              />
+              <Combobox
+                label="Tester"
+                clearLabel="No tester"
+                searchPlaceholder="Search people…"
+                emptyText="No matching people"
+                options={(members.data ?? []).map((m) => ({
+                  value: m.user_id,
+                  label: m.display_name,
+                  description: m.email,
+                  icon: <Avatar name={m.display_name} size="xs" />,
+                }))}
+                value={testerId}
+                onChange={setTesterId}
+                loading={members.isPending}
+              />
+            </div>
+          </fieldset>
+          <fieldset className="space-y-4">
+            <legend className="mb-3 text-xs font-semibold text-fg-subtle">Planning</legend>
+            <Combobox
+              label={needsParent ? 'Parent (required for a sub-task)' : 'Parent (optional)'}
+              clearLabel="No parent"
+              searchPlaceholder="Search by key or summary…"
+              emptyText={
+                parentQuery.trim()
+                  ? `No issues match “${parentQuery.trim()}”`
+                  : 'No issues in this project yet'
+              }
+              options={parentOptions}
+              value={parent?.key ?? null}
+              onChange={(key) => {
+                setParent(
+                  key === null
+                    ? null
+                    : (search.data?.find((hit) => hit.key === key) ??
+                        (parent?.key === key ? parent : null)),
+                );
+              }}
+              onSearch={setParentQuery}
+              loading={search.isFetching}
+              error={parentError ?? null}
+              triggerRef={parentRef}
+            />
+            {(labels.data ?? []).length > 0 ? (
+              <Combobox
+                label="Labels"
+                multiple
+                placeholder="None"
+                searchPlaceholder="Search labels…"
+                options={(labels.data ?? []).map((l) => ({
+                  value: l.id,
+                  label: l.name,
+                  icon: (
+                    <span
+                      aria-hidden="true"
+                      className="inline-block size-3 rounded-full"
+                      style={{ backgroundColor: l.color }}
+                    />
+                  ),
+                }))}
+                value={labelIds}
+                onChange={setLabelIds}
+              />
+            ) : null}
+            {(versions.data ?? []).length > 0 ? (
+              <Combobox
+                label="Fix version"
+                clearLabel="No version"
+                searchPlaceholder="Search versions…"
+                options={(versions.data ?? []).map((v) => ({ value: v.id, label: v.name }))}
+                value={fixVersionId}
+                onChange={setFixVersionId}
+              />
+            ) : null}
+            {policy.status === 'conflict' ? (
+              <StoryPointsConflictBanner org={org} projectKey={project} />
+            ) : null}
+            {showStoryPointsField ? (
+              <Field
+                label="Story points (optional)"
+                hint={`Whole numbers 0–${String(pointsMax)} for this project.`}
+                error={pointsError ?? null}
+              >
+                {(props) => (
+                  <Input
+                    ref={pointsRef}
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    max={pointsMax}
+                    step={1}
+                    disabled={storyPointsPending}
+                    value={points}
+                    onChange={(e) => {
+                      setPoints(e.target.value);
+                    }}
+                    {...props}
+                  />
+                )}
+              </Field>
+            ) : storyPointsPending ? (
+              <p className="text-sm text-fg-muted">Loading estimate policy…</p>
+            ) : null}
+          </fieldset>
           {!online ? (
             <p role="status" className="rounded-md bg-warning-soft px-3 py-2 text-sm text-warning">
               You are offline. Your input is kept; reconnect to create the issue.
             </p>
           ) : null}
           <UxSlowHint visible={slow} stage="Still creating the issue…" />
-          <div className="flex items-center justify-between gap-3">
+          <DialogFooter className="justify-between">
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
@@ -426,14 +441,14 @@ export function CreateIssueDialog({
               Create another
             </label>
             <div className="flex gap-2">
-              <Button type="button" variant="ghost" onClick={onClose}>
+              <Button type="button" variant="secondary" onClick={onClose}>
                 Cancel
               </Button>
               <SubmitButton pending={create.isPending} disabled={!online}>
                 Create
               </SubmitButton>
             </div>
-          </div>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

@@ -33,7 +33,7 @@ export function AuthMarketingPanel({ className = '' }: { className?: string }) {
       className={`auth-marketing-panel relative flex min-h-0 flex-col justify-center overflow-x-hidden overflow-y-auto px-6 py-8 sm:px-8 lg:px-10 lg:py-10 xl:px-12 ${className}`}
     >
       <div className="mx-auto w-full max-w-xl">
-        <h2 className="max-w-md text-3xl font-medium leading-tight text-fg xl:text-3xl">
+        <h2 className="max-w-md text-3xl font-semibold leading-tight text-fg xl:text-3xl">
           Boards, backlogs and issues for software teams
         </h2>
         <p className="mt-3 max-w-md text-base leading-relaxed text-fg-muted">

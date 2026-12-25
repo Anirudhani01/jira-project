@@ -1,8 +1,8 @@
 import { AdminOrgManagePageFrame } from './AdminOrgManagePageFrame';
 
 const CARD = 'admin-card space-y-2 rounded-xl border p-5 sm:p-6';
-const HEADING = 'text-base font-medium text-[var(--admin-text)]';
-const BODY = 'text-sm leading-relaxed text-[var(--admin-muted)]';
+const HEADING = 'text-base font-semibold text-fg';
+const BODY = 'text-sm leading-relaxed text-fg-subtle';
 
 /** Organization admin view of in-app notification capabilities (informational only). */
 export function AdminSystemNotificationsPage() {
@@ -30,7 +30,7 @@ export function AdminSystemNotificationsPage() {
           There are no organization settings for channels, quiet hours or digests. Every member gets
           the same behavior.
         </p>
-        <ul className="list-disc space-y-1 pl-5 text-sm text-[var(--admin-muted)]">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-fg-subtle">
           <li>Administrators cannot mute notifications for other users.</li>
           <li>Read and unread state belongs to each person.</li>
         </ul>

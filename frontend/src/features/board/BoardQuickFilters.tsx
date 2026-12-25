@@ -56,7 +56,7 @@ export function BoardQuickFilters({
       : meta.assignees;
 
   const filterSelectClass = boardChrome
-    ? 'board-filter-select max-w-[8rem] border-0 bg-transparent py-0 pl-0 pr-6 text-sm font-medium text-[var(--board-text)]'
+    ? 'board-filter-select max-w-[8rem] border-0 bg-transparent py-0 pl-0 pr-6 text-sm font-medium text-fg'
     : 'rounded-md border border-line bg-surface px-2 py-1 text-sm text-fg';
 
   return (
@@ -76,7 +76,7 @@ export function BoardQuickFilters({
         <Search
           className={cn(
             'pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-fg-subtle',
-            boardChrome && 'left-3 text-[var(--board-muted)]',
+            boardChrome && 'left-3 text-fg-subtle',
           )}
           aria-hidden="true"
         />
@@ -97,7 +97,7 @@ export function BoardQuickFilters({
             variant="ghost"
             className={cn(
               'absolute right-1 top-1/2 -translate-y-1/2',
-              boardChrome && 'h-7 px-2 text-[var(--board-muted)]',
+              boardChrome && 'h-7 px-2 text-fg-subtle',
             )}
             onClick={() => {
               patch({ ...filters, q: '' });
@@ -123,7 +123,7 @@ export function BoardQuickFilters({
                 }}
                 className={cn(
                   'rounded-full ring-2 ring-transparent transition',
-                  active && (boardChrome ? 'ring-[var(--board-accent)]' : 'ring-accent'),
+                  active && (boardChrome ? 'ring-accent' : 'ring-accent'),
                 )}
               >
                 <Avatar name={person.name} size="sm" />
@@ -157,10 +157,10 @@ export function BoardQuickFilters({
         <label
           className={cn(
             'flex items-center gap-2 text-sm text-fg-muted',
-            boardChrome && 'board-filter-pill text-[var(--board-muted)]',
+            boardChrome && 'board-filter-pill text-fg-subtle',
           )}
         >
-          {boardChrome ? <span className="shrink-0 text-[var(--board-muted)]">Type:</span> : 'Type'}
+          {boardChrome ? <span className="shrink-0 text-fg-subtle">Type:</span> : 'Type'}
           <select
             className={filterSelectClass}
             value={filters.typeId}
@@ -183,14 +183,10 @@ export function BoardQuickFilters({
         <label
           className={cn(
             'flex items-center gap-2 text-sm text-fg-muted',
-            boardChrome && 'board-filter-pill text-[var(--board-muted)]',
+            boardChrome && 'board-filter-pill text-fg-subtle',
           )}
         >
-          {boardChrome ? (
-            <span className="shrink-0 text-[var(--board-muted)]">Label:</span>
-          ) : (
-            'Label'
-          )}
+          {boardChrome ? <span className="shrink-0 text-fg-subtle">Label:</span> : 'Label'}
           <select
             className={filterSelectClass}
             value={filters.labelId}

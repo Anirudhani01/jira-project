@@ -20,7 +20,7 @@ describe('describeAuditEvent', () => {
       members,
     );
     expect(text).toContain('Alex Kim');
-    expect(text).toContain('project created');
+    expect(text).toBe('Alex Kim created project SHOP');
   });
 
   const base = {
@@ -39,7 +39,7 @@ describe('describeAuditEvent', () => {
   const members = new Map([['u1', 'Alex Kim']]);
 
   it('never prints a raw UUID', () => {
-    expect(describeAuditEvent(base, members)).toBe('Alex Kim sprint started');
+    expect(describeAuditEvent(base, members)).toBe('Alex Kim started sprint');
   });
 
   it('names the thing from the event metadata', () => {
@@ -47,6 +47,15 @@ describe('describeAuditEvent', () => {
       { ...base, metadata: { project: 'SHOP', name: 'Sprint 1' } },
       members,
     );
-    expect(text).toBe('Alex Kim sprint started (Sprint 1)');
+    expect(text).toBe('Alex Kim started sprint Sprint 1');
+  });
+
+  it('keeps the literal event name when it does not read as "verb object"', () => {
+    expect(describeAuditEvent({ ...base, action: 'member.role_changed' }, members)).toBe(
+      'Alex Kim member role changed',
+    );
+    expect(describeAuditEvent({ ...base, action: 'auth.login.failed' }, members)).toBe(
+      'Alex Kim auth login failed',
+    );
   });
 });

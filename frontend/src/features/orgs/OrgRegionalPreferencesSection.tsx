@@ -21,22 +21,22 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 
 const selectClass = cn(
-  'w-full max-w-md rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface)] px-3 py-2 text-sm text-[var(--admin-text)]',
-  'outline-none focus:border-[var(--admin-accent)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--admin-accent)_20%,transparent)]',
+  'w-full max-w-md rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg',
+  'outline-none focus:border-accent focus:ring-2 focus:ring-[color-mix(in_srgb,var(--accent)_20%,transparent)]',
 );
 
 function ReadOnlyRegional({ timezone, locale }: { timezone: string; locale: string }) {
   return (
     <dl className="space-y-3 text-sm">
       <div>
-        <dt className="font-medium text-[var(--admin-muted)]">Timezone</dt>
-        <dd className="mt-1 font-mono text-[var(--admin-text)]">{timezone}</dd>
+        <dt className="font-medium text-fg-subtle">Timezone</dt>
+        <dd className="mt-1 font-mono text-fg">{timezone}</dd>
       </div>
       <div>
-        <dt className="font-medium text-[var(--admin-muted)]">Locale</dt>
-        <dd className="mt-1 font-mono text-[var(--admin-text)]">{locale}</dd>
+        <dt className="font-medium text-fg-subtle">Locale</dt>
+        <dd className="mt-1 font-mono text-fg">{locale}</dd>
       </div>
-      <p className="text-[var(--admin-muted)]">
+      <p className="text-fg-subtle">
         Only organization owners and admins can change regional preferences.
       </p>
     </dl>
@@ -87,7 +87,7 @@ function RegionalPreferencesForm({
     <form onSubmit={(e) => void onSubmit(e)} noValidate className="max-w-md space-y-4">
       <FormError>{failure}</FormError>
       {update.isSuccess ? (
-        <p role="status" className="text-sm text-[var(--admin-text)]">
+        <p role="status" className="text-sm text-fg">
           Regional preferences saved.
         </p>
       ) : null}

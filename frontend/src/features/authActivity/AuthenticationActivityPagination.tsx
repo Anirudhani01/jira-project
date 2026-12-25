@@ -30,9 +30,9 @@ export function AuthenticationActivityPagination({
   return (
     <nav
       aria-label="Pagination"
-      className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-[var(--admin-border)] pt-4 text-sm"
+      className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line pt-4 text-sm"
     >
-      <label className="flex items-center gap-2 text-[var(--admin-muted)]">
+      <label className="flex items-center gap-2 text-fg-subtle">
         Rows per page
         <select
           className="h-8 rounded-md border border-control bg-surface px-2 text-sm text-fg"
@@ -48,7 +48,7 @@ export function AuthenticationActivityPagination({
           ))}
         </select>
       </label>
-      <p className="tabular-nums text-[var(--admin-muted)]" role="status" aria-live="polite">
+      <p className="tabular-nums text-fg-subtle" role="status" aria-live="polite">
         Showing {first}–{last} · Page {pageIndex + 1}
       </p>
       <div className="flex items-center gap-2">

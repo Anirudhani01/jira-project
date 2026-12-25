@@ -127,7 +127,7 @@ export function TopBar({
     <header
       className={
         orgDashboardHome
-          ? 'sticky top-0 z-40 org-dash-topbar max-w-full overflow-x-hidden border-b border-[var(--org-dash-border)] bg-[var(--org-dash-surface)]'
+          ? 'sticky top-0 z-40 org-dash-topbar max-w-full overflow-x-hidden border-b border-line bg-surface'
           : boardShell
             ? 'sticky top-0 z-40 board-topbar max-w-full overflow-x-clip border-b'
             : 'sticky top-0 z-40 max-w-full overflow-x-hidden border-b border-line bg-surface'
@@ -157,10 +157,10 @@ export function TopBar({
           to="/"
           className={
             boardShell
-              ? 'flex min-w-0 shrink items-center gap-2 text-lg font-medium tracking-tight text-fg no-underline hover:text-accent'
+              ? 'flex min-w-0 shrink items-center gap-2 text-base font-semibold tracking-tight text-fg no-underline hover:text-accent'
               : orgDashboardHome
-                ? 'flex min-w-0 shrink items-center gap-2 text-lg font-medium tracking-tight text-fg no-underline hover:text-accent'
-                : 'flex shrink-0 items-center gap-2 text-lg font-medium tracking-tight text-fg no-underline hover:text-accent'
+                ? 'flex min-w-0 shrink items-center gap-2 text-base font-semibold tracking-tight text-fg no-underline hover:text-accent'
+                : 'flex shrink-0 items-center gap-2 text-base font-semibold tracking-tight text-fg no-underline hover:text-accent'
           }
         >
           <span
