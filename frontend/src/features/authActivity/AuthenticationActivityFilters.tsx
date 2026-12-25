@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { X } from '../../components/icons';
 import type { SetURLSearchParams } from 'react-router';
 
 import { Badge } from '../../components/ui/Badge';

@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react';
+import { Search } from '../../components/icons';
 import { useParams, useSearchParams } from 'react-router';
 
 import { Button } from '../../components/ui/Button';

@@ -1,5 +1,5 @@
 import { useDraggable, useDroppable } from '@dnd-kit/core';
-import { GripVertical, MoreHorizontal } from 'lucide-react';
+import { GripVertical, MoreHorizontal } from '../../components/icons';
 import { Link, useLocation } from 'react-router';
 
 import { issueDetailLinkProps } from '../issues/issueDetailNavigation';
@@ -20,6 +20,7 @@ import { cn } from '../../lib/cn';
 import type { Board, Issue } from '../../lib/api/types';
 
 import { allowedColumnIds, findCard } from './boardState';
+import { labelChipStyle } from '../../components/ui/labelStyles';
 
 export interface IssueCardProps {
   card: Issue;
@@ -44,11 +45,7 @@ function LabelChip({
     return (
       <span
         className="board-issue-label max-w-[9rem] truncate rounded-sm px-2 py-0.5 text-xs font-medium"
-        style={{
-          backgroundColor: `color-mix(in srgb, ${color} 14%, var(--surface))`,
-          color: 'var(--fg)',
-          border: `1px solid color-mix(in srgb, ${color} 35%, var(--line))`,
-        }}
+        style={labelChipStyle(color)}
         title={name}
       >
         {name}
@@ -57,8 +54,8 @@ function LabelChip({
   }
   return (
     <span
-      className="max-w-[5.5rem] truncate rounded-sm px-2 py-0.5 text-xs font-medium text-fg"
-      style={{ backgroundColor: `${color}33`, borderLeft: `3px solid ${color}` }}
+      className="max-w-[5.5rem] truncate rounded-sm px-2 py-0.5 text-xs font-medium"
+      style={labelChipStyle(color)}
       title={name}
     >
       {name}

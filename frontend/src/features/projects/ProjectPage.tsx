@@ -1,4 +1,4 @@
-import { Kanban, LayoutList, ListTree } from 'lucide-react';
+import { Kanban, LayoutList, ListTree } from '../../components/icons';
 import { Link, useParams, useSearchParams } from 'react-router';
 
 import { NotFoundPage } from '../../app/pages/NotFoundPage';

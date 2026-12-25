@@ -1,6 +1,6 @@
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
 import * as SwitchPrimitive from '@radix-ui/react-switch';
-import { Check, Minus } from 'lucide-react';
+import { Check, Minus } from '../icons';
 import {
   forwardRef,
   useId,

@@ -1,4 +1,4 @@
-import { Bold, Code, Italic, Link2, List, Pencil } from 'lucide-react';
+import { Bold, Code, Italic, Link2, List, Pencil } from '../../components/icons';
 import { useRef, useState, type RefObject } from 'react';
 import ReactMarkdown from 'react-markdown';
 

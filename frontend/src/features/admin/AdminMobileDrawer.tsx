@@ -1,4 +1,4 @@
-import { Menu } from 'lucide-react';
+import { Menu } from '../../components/icons';
 
 import { IconButton } from '../../components/ui/Button';
 import { useShell } from '../../app/shell/ShellContext';

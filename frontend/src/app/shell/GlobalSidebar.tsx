@@ -8,7 +8,7 @@ import {
   SlidersHorizontal,
   Star,
   UserRound,
-} from 'lucide-react';
+} from '../../components/icons';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router';
 

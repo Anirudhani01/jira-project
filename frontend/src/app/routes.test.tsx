@@ -36,7 +36,7 @@ describe('application routes', () => {
     expect(screen.getByRole('navigation', { name: 'Primary' })).toBeInTheDocument();
     expect(screen.getByRole('main')).toBeInTheDocument();
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Sign in to your workspace' }),
+      await screen.findByRole('heading', { level: 1, name: 'Welcome back' }),
     ).toBeInTheDocument();
     expect(screen.queryByText(/later milestones/)).toBeNull();
   });

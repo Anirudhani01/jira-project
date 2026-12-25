@@ -1,4 +1,4 @@
-import { MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal } from '../../components/icons';
 import { Link, useLocation } from 'react-router';
 
 import { IconButton } from '../../components/ui/Button';

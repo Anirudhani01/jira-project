@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { X } from '../../components/icons';
 import { useRef, useState, type SyntheticEvent } from 'react';
 
 import { Button } from '../../components/ui/Button';

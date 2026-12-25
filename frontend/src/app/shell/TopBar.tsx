@@ -1,4 +1,4 @@
-import { ChevronDown, CircleHelp, LayoutGrid, Menu, Plus } from 'lucide-react';
+import { ChevronDown, CircleHelp, LayoutGrid, Menu, Plus } from '../../components/icons';
 import { Link, useLocation } from 'react-router';
 
 import { Button, IconButton } from '../../components/ui/Button';

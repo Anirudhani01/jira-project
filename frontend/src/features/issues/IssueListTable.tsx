@@ -30,6 +30,7 @@ import {
   type IssueListSort,
   type IssueListSortField,
 } from './issueListSort';
+import { labelChipStyle } from '../../components/ui/labelStyles';
 
 function SortableHead({
   label,
@@ -232,7 +233,7 @@ function IssueListTableRow({
                 <span
                   key={l.id}
                   className="max-w-[5rem] truncate rounded-full px-2 py-0.5 text-xs font-medium"
-                  style={{ backgroundColor: `${l.color}33`, borderLeft: `2px solid ${l.color}` }}
+                  style={labelChipStyle(l.color)}
                   title={l.name}
                 >
                   {l.name}

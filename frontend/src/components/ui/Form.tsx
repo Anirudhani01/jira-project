@@ -1,4 +1,4 @@
-import { AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff } from '../icons';
 import { forwardRef, useId, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 
 import { PASSWORD_STRENGTH_LABEL, passwordStrength } from '../../features/auth/passwordStrength';

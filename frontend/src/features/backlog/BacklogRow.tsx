@@ -1,5 +1,5 @@
 import { useDraggable } from '@dnd-kit/core';
-import { GripVertical, MoreHorizontal } from 'lucide-react';
+import { GripVertical, MoreHorizontal } from '../../components/icons';
 import { Link, useLocation } from 'react-router';
 
 import { Avatar } from '../../components/ui/Avatar';

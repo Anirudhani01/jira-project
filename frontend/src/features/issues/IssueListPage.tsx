@@ -1,4 +1,4 @@
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { Search, SlidersHorizontal, X } from '../../components/icons';
 import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 

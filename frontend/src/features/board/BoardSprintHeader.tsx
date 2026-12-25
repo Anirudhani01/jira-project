@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronDown, Target } from 'lucide-react';
+import { CalendarDays, ChevronDown, Target } from '../../components/icons';
 import { useState } from 'react';
 import { Link } from 'react-router';
 

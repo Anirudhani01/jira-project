@@ -1,5 +1,5 @@
 import { useDroppable } from '@dnd-kit/core';
-import { Plus, Zap } from 'lucide-react';
+import { Plus, Zap } from '../../components/icons';
 
 import { Button } from '../../components/ui/Button';
 import { ErrorState } from '../../components/ui/States';

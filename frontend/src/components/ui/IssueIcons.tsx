@@ -10,7 +10,7 @@ import {
   GitBranch,
   Zap,
   type LucideIcon,
-} from 'lucide-react';
+} from '../icons';
 
 import { cn } from '../../lib/cn';
 

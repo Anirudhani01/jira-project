@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react';
+import { Search } from '../../components/icons';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useMatch, useNavigate, useSearchParams } from 'react-router';
 

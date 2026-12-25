@@ -1,4 +1,4 @@
-import { Search, X } from 'lucide-react';
+import { Search, X } from '../../components/icons';
 import { useSearchParams } from 'react-router';
 
 import { useBoardShell } from '../../app/shell/useBoardShell';

@@ -211,10 +211,6 @@
   --text-support--line-height: 1.25rem;
 }
 
-.auth-marketing-panel {
-  background: var(--surface-2);
-}
-
 .auth-eyebrow {
   font-size: 0.8125rem;
   font-weight: 500;

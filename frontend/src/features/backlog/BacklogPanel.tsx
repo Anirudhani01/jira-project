@@ -1,5 +1,5 @@
 import { useDroppable } from '@dnd-kit/core';
-import { ChevronDown, ChevronRight, MoreHorizontal } from 'lucide-react';
+import { ChevronDown, ChevronRight, MoreHorizontal } from '../../components/icons';
 import { useState } from 'react';
 
 import { Button, IconButton } from '../../components/ui/Button';
