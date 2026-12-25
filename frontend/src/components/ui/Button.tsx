@@ -1,5 +1,5 @@
+import { Slot as SlotPrimitive } from 'radix-ui';
 import { AnimateIcon } from '@animate-ui/react/icons';
-import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { forwardRef, type ButtonHTMLAttributes } from 'react';
 
@@ -40,7 +40,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   { className, variant, size, asChild = false, loading = false, type = 'button', ...props },
   ref,
 ) {
-  const Component = asChild ? Slot : 'button';
+  const Component = asChild ? SlotPrimitive.Root : 'button';
   // Hovering anywhere on the button plays its icon's animation (icons from components/icons).
   // The busy state renders through the same wrapper so the element (and focus) survives the
   // switch between busy and ready.
