@@ -14,6 +14,21 @@ export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
+/** Action row pinned to the bottom of a scrolling dialog, so the primary action stays
+ * visible. Secondary action first, primary last (right). */
+export function DialogFooter({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div
+      className={cn(
+        'sticky -bottom-5 -mx-5 -mb-5 mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-line bg-surface px-5 py-3',
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
 export function DialogContent({
   title,
   description,
@@ -31,13 +46,15 @@ export function DialogContent({
         {...props}
         {...(description ? {} : { 'aria-describedby': undefined })}
         className={cn(
-          'fixed left-1/2 top-[10vh] z-50 max-h-[80vh] w-[min(92vw,34rem)] -translate-x-1/2 overflow-y-auto rounded-lg border border-line bg-surface p-5 shadow-lg',
+          'fixed left-1/2 top-[8vh] z-50 max-h-[84vh] w-[min(92vw,34rem)] -translate-x-1/2 overflow-y-auto rounded-xl border border-line bg-surface p-5 shadow-lg',
           className,
         )}
       >
         <div className="mb-3 flex items-start justify-between gap-4">
           <div>
-            <DialogPrimitive.Title className="text-lg font-medium">{title}</DialogPrimitive.Title>
+            <DialogPrimitive.Title className="text-lg font-semibold text-fg">
+              {title}
+            </DialogPrimitive.Title>
             {description ? (
               <DialogPrimitive.Description className="text-sm text-fg-muted">
                 {description}

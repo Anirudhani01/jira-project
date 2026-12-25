@@ -102,7 +102,7 @@ function IssueTypeRow({
             }}
           >
             <input
-              className="min-w-[8rem] rounded-md border border-[var(--admin-border)] bg-[var(--admin-bg)] px-2 py-1 text-sm"
+              className="min-w-[8rem] rounded-md border border-line bg-bg px-2 py-1 text-sm"
               value={name}
               onChange={(e) => {
                 setName(e.target.value);
@@ -126,7 +126,7 @@ function IssueTypeRow({
           </form>
         ) : (
           <span
-            className={`font-medium ${row.is_active ? 'text-[var(--admin-text)]' : 'text-[var(--admin-muted)] line-through decoration-[var(--admin-border)]'}`}
+            className={`font-medium ${row.is_active ? 'text-fg' : 'text-fg-subtle line-through decoration-line'}`}
           >
             {row.name}
           </span>
@@ -263,7 +263,7 @@ function IssueTypesSection({
   if (query.isError) {
     return (
       <section className="admin-card rounded-xl border p-5 sm:p-6" aria-labelledby={titleId}>
-        <h2 id={titleId} className="text-lg font-medium text-[var(--admin-text)]">
+        <h2 id={titleId} className="text-lg font-semibold text-fg">
           Issue types
         </h2>
         <div className="mt-4">
@@ -280,10 +280,10 @@ function IssueTypesSection({
       aria-labelledby={titleId}
     >
       <div>
-        <h2 id={titleId} className="text-lg font-medium text-[var(--admin-text)]">
+        <h2 id={titleId} className="text-lg font-semibold text-fg">
           Issue types
         </h2>
-        <p className="mt-1 text-sm text-[var(--admin-muted)]">
+        <p className="mt-1 text-sm text-fg-subtle">
           Categories used when creating and classifying issues. Inactive types stay on existing
           issues but cannot be chosen for new ones.
         </p>
@@ -365,7 +365,7 @@ function PriorityRow({
             }}
           >
             <input
-              className="min-w-[8rem] rounded-md border border-[var(--admin-border)] bg-[var(--admin-bg)] px-2 py-1 text-sm"
+              className="min-w-[8rem] rounded-md border border-line bg-bg px-2 py-1 text-sm"
               value={name}
               onChange={(e) => {
                 setName(e.target.value);
@@ -389,7 +389,7 @@ function PriorityRow({
           </form>
         ) : (
           <span
-            className={`font-medium ${row.is_active ? 'text-[var(--admin-text)]' : 'text-[var(--admin-muted)] line-through decoration-[var(--admin-border)]'}`}
+            className={`font-medium ${row.is_active ? 'text-fg' : 'text-fg-subtle line-through decoration-line'}`}
           >
             {row.name}
           </span>
@@ -398,11 +398,11 @@ function PriorityRow({
       <DataGridDividedCell>
         <span className="inline-flex items-center gap-2">
           <span
-            className="size-4 shrink-0 rounded-sm border border-[var(--admin-border)]"
+            className="size-4 shrink-0 rounded-sm border border-line"
             style={{ backgroundColor: row.color }}
             aria-hidden
           />
-          <span className="text-sm text-[var(--admin-muted)]">{row.color}</span>
+          <span className="text-sm text-fg-subtle">{row.color}</span>
         </span>
       </DataGridDividedCell>
       <DataGridDividedCell>
@@ -526,7 +526,7 @@ function PrioritiesSection({
   if (query.isError) {
     return (
       <section className="admin-card rounded-xl border p-5 sm:p-6" aria-labelledby={titleId}>
-        <h2 id={titleId} className="text-lg font-medium text-[var(--admin-text)]">
+        <h2 id={titleId} className="text-lg font-semibold text-fg">
           Priorities
         </h2>
         <div className="mt-4">
@@ -543,10 +543,10 @@ function PrioritiesSection({
       aria-labelledby={titleId}
     >
       <div>
-        <h2 id={titleId} className="text-lg font-medium text-[var(--admin-text)]">
+        <h2 id={titleId} className="text-lg font-semibold text-fg">
           Priorities
         </h2>
-        <p className="mt-1 text-sm text-[var(--admin-muted)]">
+        <p className="mt-1 text-sm text-fg-subtle">
           Relative urgency levels for issues. Inactive priorities remain on existing issues but
           cannot be selected for new ones.
         </p>

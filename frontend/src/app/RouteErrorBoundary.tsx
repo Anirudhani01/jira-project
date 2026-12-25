@@ -14,7 +14,7 @@ export function RouteErrorBoundary() {
   const requestId = error instanceof ApiError ? error.requestId : null;
   return (
     <section role="alert" aria-labelledby="error-title" className="space-y-3 p-8">
-      <h1 id="error-title" className="text-2xl font-medium">
+      <h1 id="error-title" className="text-2xl font-semibold">
         Something went wrong
       </h1>
       <p className="text-fg-muted">An unexpected error occurred. Please try again.</p>

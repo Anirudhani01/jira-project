@@ -36,6 +36,7 @@ export function FixVersionField({
     <div className="[&>div>span]:sr-only">
       <Combobox
         label="Fix version"
+        appearance="quiet"
         clearLabel="No version"
         searchPlaceholder="Search versions…"
         emptyText="No versions yet"

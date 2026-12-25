@@ -1,20 +1,25 @@
 import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
+import { Loader2 } from 'lucide-react';
 import { forwardRef, type ButtonHTMLAttributes } from 'react';
 
 import { cn } from '../../lib/cn';
 
+/** Variants (see /__design): primary, secondary (outlined), subtle (filled, quiet), ghost,
+ * danger (destructive) and link. Every variant has hover, focus (global ring), active
+ * (pressed), disabled and, through `loading`, a busy state. */
 export const buttonVariants = cva(
-  'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 aria-busy:cursor-progress',
   {
     variants: {
       variant: {
-        primary: 'bg-accent text-accent-fg hover:bg-accent-hover',
-        secondary: 'border border-control bg-surface text-fg hover:bg-surface-hover',
-        subtle: 'bg-surface-2 text-fg hover:bg-line',
-        ghost: 'text-fg-muted hover:bg-surface-hover hover:text-fg',
-        danger: 'bg-danger text-accent-fg hover:opacity-90',
-        link: 'text-accent underline-offset-2 hover:underline',
+        primary: 'bg-accent text-accent-fg shadow-sm hover:bg-accent-hover active:bg-accent-hover',
+        secondary:
+          'border border-control bg-surface text-fg hover:bg-surface-hover active:bg-surface-2',
+        subtle: 'bg-surface-2 text-fg hover:bg-line active:bg-line-strong',
+        ghost: 'text-fg-muted hover:bg-surface-hover hover:text-fg active:bg-surface-2',
+        danger: 'bg-danger text-accent-fg shadow-sm hover:opacity-90 active:opacity-100',
+        link: 'text-link underline-offset-2 hover:underline',
       },
       size: { sm: 'h-7 px-3 text-sm', md: 'h-8 px-3 text-sm', lg: 'h-10 px-4 text-sm' },
     },
@@ -26,13 +31,31 @@ export interface ButtonProps
   extends ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   /** Render the child element (e.g. a router `Link`) with button styling. */
   asChild?: boolean;
+  /** Busy: shows a spinner, sets aria-busy and blocks further clicks (no double submits). */
+  loading?: boolean;
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { className, variant, size, asChild = false, type = 'button', ...props },
+  { className, variant, size, asChild = false, loading = false, type = 'button', ...props },
   ref,
 ) {
   const Component = asChild ? Slot : 'button';
+  if (loading && !asChild) {
+    const { children, disabled, ...rest } = props;
+    return (
+      <button
+        ref={ref}
+        type={type}
+        className={cn(buttonVariants({ variant, size }), className)}
+        disabled={disabled ?? true}
+        aria-busy="true"
+        {...rest}
+      >
+        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+        {children}
+      </button>
+    );
+  }
   return (
     <Component
       ref={ref}

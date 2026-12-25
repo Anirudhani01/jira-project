@@ -27,14 +27,12 @@ function ActivityRow({
       <span
         aria-hidden
         className={cn(
-          'absolute -left-[7px] top-1.5 size-3 rounded-full border-2 border-[var(--org-dash-surface)]',
-          latest ? 'bg-[var(--org-dash-accent)]' : 'bg-fg-subtle',
+          'absolute -left-[7px] top-1.5 size-3 rounded-full border-2 border-surface',
+          latest ? 'bg-accent' : 'bg-fg-subtle',
         )}
       />
-      <p className="text-sm leading-snug text-[var(--org-dash-text)]">
-        {describeAuditEvent(event, membersById)}
-      </p>
-      <time className="text-[13px] text-[var(--org-dash-muted)]" dateTime={event.created_at}>
+      <p className="text-sm leading-snug text-fg">{describeAuditEvent(event, membersById)}</p>
+      <time className="text-[13px] text-fg-subtle" dateTime={event.created_at}>
         {orgFormat.formatRelativeTime(event.created_at)}
       </time>
     </li>
@@ -59,10 +57,10 @@ function AuditActivityPreview({
       {events.isPending || membersPending ? <LoadingState label="Loading activity" /> : null}
       {events.isError ? <ErrorState error={events.error} /> : null}
       {events.isSuccess && items.length === 0 ? (
-        <p className="mt-3 text-sm text-[var(--org-dash-muted)]">No recent activity yet.</p>
+        <p className="mt-3 text-sm text-fg-subtle">No recent activity yet.</p>
       ) : null}
       {items.length > 0 ? (
-        <ol className="ml-[5px] mt-4 border-l-2 border-[var(--org-dash-border)]">
+        <ol className="ml-[5px] mt-4 border-l-2 border-line">
           {items.map((event, index) => (
             <ActivityRow
               key={event.id}
@@ -91,8 +89,8 @@ export function OrgRecentActivityCard({
   if (!canViewAudit) {
     return (
       <Card className="org-dash-card p-5">
-        <h2 className="text-base font-semibold text-[var(--org-dash-text)]">Activity</h2>
-        <p className="mt-2 text-sm text-[var(--org-dash-muted)]">
+        <h2 className="text-base font-semibold text-fg">Activity</h2>
+        <p className="mt-2 text-sm text-fg-subtle">
           Activity is visible to organization owners and admins.
         </p>
       </Card>
@@ -102,7 +100,7 @@ export function OrgRecentActivityCard({
   return (
     <Card className="org-dash-card p-5">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-base font-semibold text-[var(--org-dash-text)]">Activity</h2>
+        <h2 className="text-base font-semibold text-fg">Activity</h2>
         <Link
           to={`/o/${orgSlug}/settings/audit`}
           className="org-dash-link text-[13px] font-medium no-underline hover:underline"

@@ -9,6 +9,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '../../components/ui/Overlay';
+import { Badge } from '../../components/ui/Badge';
+import { Breadcrumbs } from '../../components/ui/Navigation';
 import { cn } from '../../lib/cn';
 import { useSession } from '../auth/api';
 import { useProject } from '../projects/api';
@@ -36,7 +38,7 @@ export function BoardPageHeader({
     return (
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 space-y-1">
-          <h1 id={titleId} className="text-2xl font-medium text-fg">
+          <h1 id={titleId} className="text-2xl font-semibold text-fg">
             {title}
           </h1>
           {sprintName ? <p className="text-sm text-fg-muted">{sprintName}</p> : null}
@@ -57,32 +59,23 @@ export function BoardPageHeader({
 
   return (
     <header className="board-page-header space-y-2">
-      <nav aria-label="Breadcrumb" className="board-page-breadcrumb text-sm">
-        <ol className="flex flex-wrap items-center gap-2">
-          <li>
-            <Link to={`/o/${org}`}>{orgName}</Link>
-          </li>
-          <li aria-hidden="true" className="text-[var(--board-muted)]">
-            /
-          </li>
-          <li>
-            <Link to={`/o/${org}/p/${projectKey}`}>{projectName}</Link>
-          </li>
-          <li aria-hidden="true" className="text-[var(--board-muted)]">
-            /
-          </li>
-          <li aria-current="page">Board</li>
-        </ol>
-      </nav>
+      <Breadcrumbs
+        className="board-page-breadcrumb"
+        items={[
+          { label: orgName, to: `/o/${org}` },
+          { label: projectName, to: `/o/${org}/p/${projectKey}` },
+          { label: 'Board' },
+        ]}
+      />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-baseline gap-3">
-          <h1 id={titleId} className="board-page-title text-3xl font-semibold tracking-tight">
+          <h1 id={titleId} className="board-page-title text-2xl font-semibold tracking-tight">
             {title}
           </h1>
           {sprintName ? (
-            <p className="rounded-full bg-[var(--board-accent-soft)] px-3 py-0.5 text-[13px] font-medium text-[var(--accent-on-soft)]">
+            <Badge tone="accent" pill>
               {sprintName} · active
-            </p>
+            </Badge>
           ) : null}
         </div>
         <div className="flex shrink-0 items-center gap-1">

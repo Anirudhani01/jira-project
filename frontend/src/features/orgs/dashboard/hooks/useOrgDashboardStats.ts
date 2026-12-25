@@ -12,6 +12,7 @@ export function useOrgDashboardStats(org: string) {
     projectCount: active ? active.length : null,
     memberCount: members.isSuccess ? members.data.length : null,
     issueTotal: active ? active.reduce((sum, project) => sum + project.issue_count, 0) : null,
+    doneTotal: active ? active.reduce((sum, project) => sum + project.done_count, 0) : null,
     projectsReady: projects.isSuccess,
     membersReady: members.isSuccess,
   };

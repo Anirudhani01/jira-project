@@ -371,7 +371,7 @@ export function ProjectEstimatesSection({
     const conflictError = projectSettings.error;
     return (
       <Card className="space-y-4 p-5 sm:p-6">
-        <h2 className="text-lg font-medium text-fg">Estimates</h2>
+        <h2 className="text-lg font-semibold text-fg">Estimates</h2>
         <p className="text-sm text-fg-muted">
           Project override data could not be loaded because it conflicts with organization settings.
           Resolve the conflict below using organization policy as the source of truth.
@@ -398,7 +398,7 @@ export function ProjectEstimatesSection({
 
   return (
     <Card className="space-y-4 p-5 sm:p-6">
-      <h2 className="text-lg font-medium text-fg">Estimates</h2>
+      <h2 className="text-lg font-semibold text-fg">Estimates</h2>
       <p className="text-sm text-fg-muted">
         Story point limits for this project. Organization defaults apply unless you set overrides
         below.

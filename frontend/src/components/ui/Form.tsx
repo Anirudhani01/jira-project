@@ -1,11 +1,11 @@
-import { Eye, EyeOff } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { forwardRef, useId, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 
 import { PASSWORD_STRENGTH_LABEL, passwordStrength } from '../../features/auth/passwordStrength';
 import { cn } from '../../lib/cn';
 
 import { Button } from './Button';
-import { Field, Input } from './Input';
+import { Field, FieldError, Input, REQUIRED_MARK } from './Input';
 
 interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
@@ -33,7 +33,12 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
     );
   }
   return (
-    <Field label={label} {...(hint ? { hint } : {})} error={error ?? null}>
+    <Field
+      label={label}
+      {...(hint ? { hint } : {})}
+      error={error ?? null}
+      required={props.required === true}
+    >
       {(field) => (
         <Input
           ref={ref}
@@ -74,7 +79,10 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
 
     return (
       <div className="space-y-1">
-        <label htmlFor={inputId} className="block text-sm font-medium text-fg">
+        <label
+          htmlFor={inputId}
+          className={cn('block text-sm font-medium text-fg', props.required && REQUIRED_MARK)}
+        >
           {label}
         </label>
         <div className="relative">
@@ -132,12 +140,11 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
             ))}
           </div>
         ) : null}
-        {note ? (
-          <p
-            id={`${inputId}-note`}
-            className={cn('text-xs', error ? 'text-danger' : 'text-fg-muted')}
-          >
-            {error ?? combinedHint}
+        {error ? (
+          <FieldError id={`${inputId}-note`}>{error}</FieldError>
+        ) : note ? (
+          <p id={`${inputId}-note`} className="text-xs text-fg-muted">
+            {combinedHint}
           </p>
         ) : null}
       </div>
@@ -150,9 +157,10 @@ export function FormError({ children }: { children: ReactNode }) {
   return (
     <p
       role="alert"
-      className="rounded-md border border-danger/30 bg-danger/10 p-3 text-sm text-danger"
+      className="flex items-start gap-2 rounded-md border border-danger-border/40 bg-danger-soft p-3 text-sm text-danger"
     >
-      {children}
+      <AlertCircle className="mt-0.5 size-4 shrink-0 text-danger-border" aria-hidden="true" />
+      <span>{children}</span>
     </p>
   );
 }
@@ -174,7 +182,7 @@ export function SubmitButton({
       variant="primary"
       className={className}
       disabled={pending || disabled}
-      aria-busy={pending}
+      loading={pending}
     >
       {children}
     </Button>

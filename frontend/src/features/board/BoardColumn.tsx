@@ -92,11 +92,11 @@ function BoardColumnEmpty({
 
   if (boardChrome && trulyEmpty && (visualKind === 'in_review' || visualKind === 'done')) {
     return (
-      <li className="board-column-empty pointer-events-none flex flex-col items-center justify-center gap-1 rounded-[10px] border-[1.5px] border-dashed border-fg-subtle px-4 py-8 text-center">
-        <p className="text-sm font-medium text-[var(--board-text)]">
+      <li className="board-column-empty pointer-events-none flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-line-strong px-4 py-5 text-center">
+        <p className="text-support font-medium text-fg">
           {visualKind === 'in_review' ? 'No issues in review' : 'No completed issues'}
         </p>
-        <p className="board-empty-hint max-w-[14rem] text-[13px]">
+        <p className="board-empty-hint max-w-[14rem] text-xs">
           Drag and drop issues here or create a new issue.
         </p>
       </li>
@@ -106,8 +106,8 @@ function BoardColumnEmpty({
   return (
     <li
       className={cn(
-        'pointer-events-none flex flex-1 items-center justify-center rounded-md border border-dashed px-3 py-8 text-center text-xs text-fg-muted',
-        boardChrome ? 'board-empty-hint border-[var(--board-border)]' : 'border-line-strong',
+        'pointer-events-none flex items-center justify-center rounded-lg border border-dashed px-3 py-5 text-center text-xs text-fg-muted',
+        boardChrome ? 'board-empty-hint border-line' : 'border-line-strong',
       )}
     >
       Drop issues here
@@ -195,7 +195,7 @@ export function BoardColumnView({
         className={cn(
           'w-full justify-center text-fg-muted',
           boardChrome &&
-            'board-create-issue justify-start rounded-lg font-normal text-fg-muted hover:bg-[var(--board-bg)] hover:text-[var(--board-text)]',
+            'board-create-issue justify-start rounded-lg font-normal text-fg-muted hover:bg-bg hover:text-fg',
         )}
         onClick={onCreate}
       >
@@ -233,10 +233,7 @@ export function BoardColumnView({
             ) : null}
             <h2
               id={`col-${column.id}`}
-              className={cn(
-                'truncate text-sm font-medium text-fg',
-                boardChrome && 'text-[var(--board-text)]',
-              )}
+              className={cn('truncate text-sm font-medium text-fg', boardChrome && 'text-fg')}
             >
               {column.name}
             </h2>
@@ -248,7 +245,7 @@ export function BoardColumnView({
                 <IconButton
                   label={`Add issue to ${column.name}`}
                   size="sm"
-                  className="board-col-action text-[var(--board-muted)]"
+                  className="board-col-action text-fg-subtle"
                   onClick={onCreate}
                 >
                   <Plus className="size-4" aria-hidden="true" />
@@ -262,7 +259,7 @@ export function BoardColumnView({
                     <IconButton
                       label={`Column actions for ${column.name}`}
                       size="sm"
-                      className="board-col-action text-[var(--board-muted)]"
+                      className="board-col-action text-fg-subtle"
                     >
                       <MoreHorizontal className="size-4" aria-hidden="true" />
                     </IconButton>
@@ -300,8 +297,8 @@ export function BoardColumnView({
       {boardChrome ? (
         <div
           className={cn(
-            'board-column-well flex flex-1 flex-col rounded-xl bg-[var(--board-col-bg)]',
-            isOver && !dimmed && 'ring-2 ring-[var(--board-accent)]/35',
+            'board-column-well flex flex-1 flex-col rounded-xl bg-[var(--board-col-bg)] transition-colors',
+            isOver && !dimmed && 'bg-accent-soft ring-2 ring-accent/40',
           )}
         >
           {list}

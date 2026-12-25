@@ -9,6 +9,7 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogFooter,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -17,7 +18,8 @@ import {
 import { useToast } from '../../components/ui/Toast';
 import { useOrgFormatters } from '../orgs/useOrgFormatters';
 import { FormError } from '../../components/ui/Form';
-import { StatusLozenge } from '../../components/ui/IssueIcons';
+import { StatusLozenge, TypeIcon } from '../../components/ui/IssueIcons';
+import { Breadcrumbs } from '../../components/ui/Navigation';
 import { Input } from '../../components/ui/Input';
 import { ErrorState, LoadingState } from '../../components/ui/States';
 import { ApiError } from '../../lib/api/errors';
@@ -378,16 +380,12 @@ function IssueView({
         </p>
       ) : null}
       {presentation === 'page' ? (
-        <nav aria-label="Issue location" className="text-sm text-fg-muted">
-          <Link
-            className="font-medium text-accent hover:underline"
-            to={`/o/${org}/p/${issue.project_key}/issues`}
-          >
-            {issue.project_key} issues
-          </Link>
-          <span aria-hidden="true"> / </span>
-          <span className="font-mono text-fg">{issue.key}</span>
-        </nav>
+        <Breadcrumbs
+          items={[
+            { label: `${issue.project_key} issues`, to: `/o/${org}/p/${issue.project_key}/issues` },
+            { label: issue.key },
+          ]}
+        />
       ) : null}
 
       {conflict ? (
@@ -425,6 +423,44 @@ function IssueView({
       </FormError>
 
       <header className="space-y-2">
+        <div className="flex min-h-8 items-center gap-2 text-support text-fg-subtle">
+          <TypeIcon kind={issue.type.kind} name={issue.type.name} className="size-4 shrink-0" />
+          <span>{issue.type.name}</span>
+          <span aria-hidden="true">·</span>
+          <span className="font-mono text-xs">{issue.key}</span>
+          {canDelete || canMove ? (
+            <span className="ml-auto">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <IconButton label="Issue actions" size="sm">
+                    <MoreHorizontal className="size-4" aria-hidden="true" />
+                  </IconButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {canMove ? (
+                    <DropdownMenuItem
+                      onSelect={() => {
+                        setMoveOpen(true);
+                      }}
+                    >
+                      Move to project…
+                    </DropdownMenuItem>
+                  ) : null}
+                  {canDelete ? (
+                    <DropdownMenuItem
+                      className="text-danger focus:text-danger"
+                      onSelect={() => {
+                        setDeleteOpen(true);
+                      }}
+                    >
+                      Delete issue
+                    </DropdownMenuItem>
+                  ) : null}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </span>
+          ) : null}
+        </div>
         {editing === 'summary' ? (
           <InlineEditPanel
             saving={update.isPending}
@@ -438,7 +474,7 @@ function IssueView({
             <Input
               autoFocus
               aria-label="Summary"
-              className="h-11 text-xl font-medium sm:text-2xl"
+              className="h-11 text-xl font-semibold sm:text-2xl"
               maxLength={255}
               value={draft}
               onChange={(e) => {
@@ -458,7 +494,10 @@ function IssueView({
           </InlineEditPanel>
         ) : (
           <div className="flex flex-wrap items-start gap-2">
-            <h1 id="issue-title" className="text-2xl font-medium leading-snug text-fg">
+            <h1
+              id="issue-title"
+              className="text-2xl font-semibold leading-snug tracking-tight text-fg"
+            >
               {issue.summary}
             </h1>
             {canEdit && editing === null ? (
@@ -541,6 +580,7 @@ function IssueView({
             <StoryPointsConflictBanner org={org} projectKey={issue.project_key} />
           ) : null}
           <Card className="space-y-1 p-3">
+            <h2 className="px-2 pb-1 pt-0.5 text-sm font-semibold text-fg">Details</h2>
             <div className="[&_button]:flex [&_button]:w-full [&_button]:justify-between">
               <SidebarField label="Status">
                 {canTransition ? (
@@ -612,131 +652,97 @@ function IssueView({
                 {orgFormat.formatRelativeTime(issue.updated_at)}
               </time>
             </SidebarField>
-          </Card>
-
-          <Card className="space-y-3 p-4">
-            <div className="flex items-center justify-between gap-2">
-              <h2 id="labels-title" className="text-sm font-medium text-fg">
-                Labels
-              </h2>
-              {canEdit && labelDraft === null && editing === null ? (
-                <Button
-                  type="button"
-                  variant="link"
-                  size="sm"
-                  className="h-auto px-0 py-0"
-                  onClick={() => {
-                    setLabelDraft(currentLabels.map((l) => l.id));
-                  }}
-                >
-                  Edit labels
-                </Button>
-              ) : null}
-            </div>
-            {labelDraft === null ? (
-              <div className="flex flex-wrap items-center gap-2">
-                {currentLabels.length === 0 ? (
-                  <span className="text-sm text-fg-muted">None</span>
-                ) : (
-                  currentLabels.map((l) => (
-                    <span
-                      key={l.id}
-                      className="rounded-full px-3 py-0.5 text-xs font-medium text-fg"
-                      style={{
-                        backgroundColor: `${l.color}33`,
-                        borderLeft: `3px solid ${l.color}`,
-                      }}
-                    >
-                      {l.name}
-                    </span>
-                  ))
-                )}
-              </div>
-            ) : (
-              <div className="space-y-3">
-                <div className="flex max-h-40 flex-col gap-2 overflow-y-auto">
-                  {(labels.data ?? []).map((l) => (
-                    <label key={l.id} className="flex items-center gap-2 text-sm text-fg">
-                      <input
-                        type="checkbox"
-                        className="size-4 rounded border-line-strong accent-accent"
-                        checked={activeLabelIds.includes(l.id)}
-                        onChange={(e) => {
-                          setLabelDraft((ids) => {
-                            const base = ids ?? [];
-                            return e.target.checked
-                              ? [...base, l.id]
-                              : base.filter((id) => id !== l.id);
-                          });
-                        }}
-                      />
-                      {l.name}
-                    </label>
-                  ))}
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  {!online ? (
-                    <p className="w-full text-sm text-fg-muted" role="status">
-                      {OFFLINE_SAVE_HINT}
-                    </p>
-                  ) : null}
+            <div className="space-y-3 border-t border-line px-2 pb-1 pt-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 id="labels-title" className="text-sm font-medium text-fg">
+                  Labels
+                </h2>
+                {canEdit && labelDraft === null && editing === null ? (
                   <Button
                     type="button"
-                    variant="primary"
+                    variant="link"
                     size="sm"
-                    disabled={update.isPending || !online}
-                    onClick={saveLabels}
-                  >
-                    Save
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
+                    className="h-auto px-0 py-0"
                     onClick={() => {
-                      setLabelDraft(null);
-                      update.reset();
+                      setLabelDraft(currentLabels.map((l) => l.id));
                     }}
                   >
-                    Cancel
+                    Edit labels
                   </Button>
-                </div>
+                ) : null}
               </div>
-            )}
-          </Card>
-
-          {canDelete || canMove ? (
-            <div className="flex justify-end">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <IconButton label="Issue actions" size="sm">
-                    <MoreHorizontal className="size-4" aria-hidden="true" />
-                  </IconButton>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  {canMove ? (
-                    <DropdownMenuItem
-                      onSelect={() => {
-                        setMoveOpen(true);
+              {labelDraft === null ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  {currentLabels.length === 0 ? (
+                    <span className="text-sm text-fg-muted">None</span>
+                  ) : (
+                    currentLabels.map((l) => (
+                      <span
+                        key={l.id}
+                        className="rounded-sm px-2 py-0.5 text-xs font-medium text-fg"
+                        style={{
+                          backgroundColor: `color-mix(in srgb, ${l.color} 14%, var(--surface))`,
+                          border: `1px solid color-mix(in srgb, ${l.color} 35%, var(--line))`,
+                        }}
+                      >
+                        {l.name}
+                      </span>
+                    ))
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div className="flex max-h-40 flex-col gap-2 overflow-y-auto">
+                    {(labels.data ?? []).map((l) => (
+                      <label key={l.id} className="flex items-center gap-2 text-sm text-fg">
+                        <input
+                          type="checkbox"
+                          className="size-4 rounded border-line-strong accent-accent"
+                          checked={activeLabelIds.includes(l.id)}
+                          onChange={(e) => {
+                            setLabelDraft((ids) => {
+                              const base = ids ?? [];
+                              return e.target.checked
+                                ? [...base, l.id]
+                                : base.filter((id) => id !== l.id);
+                            });
+                          }}
+                        />
+                        {l.name}
+                      </label>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {!online ? (
+                      <p className="w-full text-sm text-fg-muted" role="status">
+                        {OFFLINE_SAVE_HINT}
+                      </p>
+                    ) : null}
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      disabled={update.isPending || !online}
+                      onClick={saveLabels}
+                    >
+                      Save
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setLabelDraft(null);
+                        update.reset();
                       }}
                     >
-                      Move to project…
-                    </DropdownMenuItem>
-                  ) : null}
-                  {canDelete ? (
-                    <DropdownMenuItem
-                      className="text-danger focus:text-danger"
-                      onSelect={() => {
-                        setDeleteOpen(true);
-                      }}
-                    >
-                      Delete issue
-                    </DropdownMenuItem>
-                  ) : null}
-                </DropdownMenuContent>
-              </DropdownMenu>
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
-          ) : null}
+          </Card>
         </aside>
       </div>
 
@@ -750,9 +756,9 @@ function IssueView({
             title={`Delete ${issue.key}?`}
             description="This cannot be undone. Child issues may also be removed depending on type."
           >
-            <div className="flex justify-end gap-2">
+            <DialogFooter>
               <DialogClose asChild>
-                <Button type="button" variant="ghost" size="sm">
+                <Button type="button" variant="secondary" size="sm">
                   Cancel
                 </Button>
               </DialogClose>
@@ -761,11 +767,12 @@ function IssueView({
                 variant="danger"
                 size="sm"
                 disabled={remove.isPending}
+                loading={remove.isPending}
                 onClick={deleteIssue}
               >
                 {remove.isPending ? 'Deleting…' : 'Delete'}
               </Button>
-            </div>
+            </DialogFooter>
           </DialogContent>
         </Dialog>
       ) : null}

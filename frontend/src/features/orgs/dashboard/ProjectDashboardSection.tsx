@@ -141,7 +141,7 @@ export function ProjectDashboardSection({ org, canCreate }: { org: string; canCr
           <CreateProjectDashboardCard org={org} />
         </div>
       ) : filters.view === 'grid' ? (
-        <div className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((project) => {
             const stats = cardStats.data?.get(project.key);
             return (

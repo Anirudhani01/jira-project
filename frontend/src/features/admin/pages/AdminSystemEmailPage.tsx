@@ -1,8 +1,8 @@
 import { AdminOrgManagePageFrame } from './AdminOrgManagePageFrame';
 
 const CARD = 'admin-card space-y-2 rounded-xl border p-5 sm:p-6';
-const HEADING = 'text-base font-medium text-[var(--admin-text)]';
-const BODY = 'text-sm leading-relaxed text-[var(--admin-muted)]';
+const HEADING = 'text-base font-semibold text-fg';
+const BODY = 'text-sm leading-relaxed text-fg-subtle';
 
 /** Organization admin view of platform email delivery (informational only). */
 export function AdminSystemEmailPage() {
@@ -26,7 +26,7 @@ export function AdminSystemEmailPage() {
         <h2 id="admin-email-control" className={HEADING}>
           What organization administrators control
         </h2>
-        <ul className="list-disc space-y-1 pl-5 text-sm text-[var(--admin-muted)]">
+        <ul className="list-disc space-y-1 pl-5 text-sm text-fg-subtle">
           <li>Send invitations from Invitations; the platform sends the email for you.</li>
           <li>Sender name and message wording are set by the platform.</li>
           <li>Members finish verification and password resets from the links in those emails.</li>

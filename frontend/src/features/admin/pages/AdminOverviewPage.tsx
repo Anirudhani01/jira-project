@@ -38,14 +38,14 @@ function OverviewStat({
       aria-labelledby={statId}
       role="group"
     >
-      <p id={statId} className="text-xs font-medium text-[var(--admin-muted)]">
+      <p id={statId} className="text-xs font-medium text-fg-subtle">
         {label}
       </p>
       {isPending ? (
         <Skeleton className="mt-2 h-7 w-12" aria-hidden />
       ) : isError ? (
         <div className="mt-2 space-y-2">
-          <p className="text-sm text-[var(--admin-text)]">{describeError(error)}</p>
+          <p className="text-sm text-fg">{describeError(error)}</p>
           {onRetry ? (
             <Button type="button" variant="secondary" size="sm" onClick={onRetry}>
               Retry
@@ -54,11 +54,9 @@ function OverviewStat({
         </div>
       ) : (
         <>
-          <p className="mt-1 text-xl font-medium tabular-nums text-[var(--admin-text)]">
-            {value ?? '—'}
-          </p>
+          <p className="mt-1 text-xl font-semibold tabular-nums text-fg">{value ?? '—'}</p>
           {emptyHint && value === 0 ? (
-            <p className="mt-1 text-xs text-[var(--admin-muted)]">{emptyHint}</p>
+            <p className="mt-1 text-xs text-fg-subtle">{emptyHint}</p>
           ) : null}
         </>
       )}
@@ -90,9 +88,9 @@ function QuickLink({ item }: { item: AdminNavItem }) {
   return (
     <Link
       to={to}
-      className="flex items-center gap-3 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface)] px-3 py-3 text-sm font-medium text-[var(--admin-text)] no-underline shadow-sm transition-colors hover:border-[var(--admin-accent)] hover:bg-[var(--admin-accent-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--admin-accent)]"
+      className="flex items-center gap-3 rounded-lg border border-line bg-surface px-3 py-3 text-sm font-medium text-fg no-underline shadow-sm transition-colors hover:border-accent hover:bg-accent-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      <Icon className="size-4 shrink-0 text-[var(--admin-accent-on-soft)]" aria-hidden />
+      <Icon className="size-4 shrink-0 text-accent-on-soft" aria-hidden />
       <span>{item.label}</span>
     </Link>
   );
@@ -101,7 +99,7 @@ function QuickLink({ item }: { item: AdminNavItem }) {
 function AdminQuickLinks({ groups }: { groups: AdminNavGroup[] }) {
   if (groups.length === 0) {
     return (
-      <p className="text-sm text-[var(--admin-muted)]">
+      <p className="text-sm text-fg-subtle">
         No additional administration areas are available for your role.
       </p>
     );
@@ -110,7 +108,7 @@ function AdminQuickLinks({ groups }: { groups: AdminNavGroup[] }) {
     <div className="space-y-5">
       {groups.map((group) => (
         <div key={group.id}>
-          <h3 className="mb-2 text-xs font-medium text-[var(--admin-muted)]">{group.label}</h3>
+          <h3 className="mb-2 text-xs font-medium text-fg-subtle">{group.label}</h3>
           <ul className="grid gap-2 sm:grid-cols-2">
             {group.items.map((item) => (
               <li key={item.id}>
@@ -157,7 +155,7 @@ export function AdminOverviewPage() {
         className="admin-card space-y-2 rounded-xl border p-5 sm:p-6"
         aria-labelledby="admin-overview-context"
       >
-        <h2 id="admin-overview-context" className="text-lg font-medium text-[var(--admin-text)]">
+        <h2 id="admin-overview-context" className="text-lg font-semibold text-fg">
           Organization
         </h2>
         {org.isPending ? (
@@ -167,12 +165,10 @@ export function AdminOverviewPage() {
           </>
         ) : org.isSuccess ? (
           <>
-            <p className="text-base font-medium text-[var(--admin-text)]">{org.data.name}</p>
-            <p className="text-sm text-[var(--admin-muted)]">
+            <p className="text-base font-semibold text-fg">{org.data.name}</p>
+            <p className="text-sm text-fg-subtle">
               Workspace address:{' '}
-              <code className="rounded bg-[var(--admin-bg)] px-2 py-0.5 text-[var(--admin-text)]">
-                /o/{org.data.slug}
-              </code>
+              <code className="rounded bg-bg px-2 py-0.5 text-fg">/o/{org.data.slug}</code>
               {' · '}
               Your role: <span className="capitalize">{org.data.role}</span>
             </p>
@@ -181,10 +177,7 @@ export function AdminOverviewPage() {
       </section>
 
       <section aria-labelledby="admin-overview-stats-heading" className="space-y-3">
-        <h2
-          id="admin-overview-stats-heading"
-          className="text-sm font-medium text-[var(--admin-text)]"
-        >
+        <h2 id="admin-overview-stats-heading" className="text-sm font-medium text-fg">
           At a glance
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -224,7 +217,7 @@ export function AdminOverviewPage() {
         className="admin-card space-y-4 rounded-xl border p-5 sm:p-6"
         aria-labelledby="admin-overview-links"
       >
-        <h2 id="admin-overview-links" className="text-lg font-medium text-[var(--admin-text)]">
+        <h2 id="admin-overview-links" className="text-lg font-semibold text-fg">
           Administration areas
         </h2>
         <AdminQuickLinks groups={quickLinkGroups} />

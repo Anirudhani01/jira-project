@@ -29,7 +29,7 @@ export function BreakdownList({
   return (
     <Card className="space-y-3 p-5" role="region" aria-labelledby={id}>
       <div className="space-y-1">
-        <h2 id={id} className="text-base font-medium text-fg">
+        <h2 id={id} className="text-base font-semibold text-fg">
           {title}
         </h2>
         <p className="text-sm text-fg-muted">{note}</p>

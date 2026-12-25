@@ -22,7 +22,7 @@ function EventBadge({ eventType }: { eventType: string }) {
 function MemberCell({ item }: { item: AuthenticationActivityItem }) {
   return (
     <div className="min-w-0">
-      <p className="truncate font-medium text-[var(--admin-text)]" title={item.member_display_name}>
+      <p className="truncate font-medium text-fg" title={item.member_display_name}>
         {item.member_display_name}
       </p>
       {item.member_status === 'removed' ? (
@@ -58,7 +58,7 @@ function ExpandableDetails({
             aria-controls={panelId}
             aria-label={`${open ? 'Hide' : 'Show'} metadata for ${authActivityRowLabel(item)}`}
             onClick={onToggle}
-            className="mt-0.5 shrink-0 rounded text-[var(--admin-muted)] hover:text-[var(--admin-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--admin-accent)]"
+            className="mt-0.5 shrink-0 rounded text-fg-subtle hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
           >
             {open ? (
               <ChevronDown className="size-3.5" aria-hidden="true" />
@@ -67,14 +67,12 @@ function ExpandableDetails({
             )}
           </button>
         ) : null}
-        <p className="min-w-0 text-xs break-words text-[var(--admin-muted)] sm:text-sm">
-          {summary}
-        </p>
+        <p className="min-w-0 text-xs break-words text-fg-subtle sm:text-sm">{summary}</p>
       </div>
       {open && entries.length > 0 ? (
         <pre
           id={panelId}
-          className="mt-2 overflow-x-auto rounded-md border border-[var(--admin-border)] bg-[var(--admin-surface)] p-2 font-mono text-xs text-[var(--admin-text)]"
+          className="mt-2 overflow-x-auto rounded-md border border-line bg-surface p-2 font-mono text-xs text-fg"
         >
           {JSON.stringify(safeMeta, null, 2)}
         </pre>
@@ -89,14 +87,14 @@ export function AuthenticationActivityTableRow({ item }: { item: AuthenticationA
   const timestamp = orgFormat.formatDateTime(item.occurred_at);
 
   return (
-    <tr className="border-b border-[var(--admin-border)] align-top">
+    <tr className="border-b border-line align-top">
       <td className="hidden max-w-[12rem] py-2 pr-3 sm:table-cell">
         <MemberCell item={item} />
       </td>
       <td className="hidden py-2 pr-3 sm:table-cell">
         <EventBadge eventType={item.event_type} />
       </td>
-      <td className="hidden py-2 pr-3 whitespace-nowrap text-[var(--admin-muted)] sm:table-cell">
+      <td className="hidden py-2 pr-3 whitespace-nowrap text-fg-subtle sm:table-cell">
         {timestamp}
       </td>
       <td className="py-2 pr-0 sm:pr-3">
@@ -120,13 +118,13 @@ export function AuthenticationActivityMobileCard({ item }: { item: Authenticatio
 
   return (
     <article
-      className="rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface)] p-3 shadow-sm"
+      className="rounded-lg border border-line bg-surface p-3 shadow-sm"
       aria-label={authActivityRowLabel(item)}
     >
       <div className="flex items-start justify-between gap-2">
         <MemberCell item={item} />
         <time
-          className="shrink-0 text-xs whitespace-nowrap text-[var(--admin-muted)]"
+          className="shrink-0 text-xs whitespace-nowrap text-fg-subtle"
           dateTime={item.occurred_at}
         >
           {timestamp}

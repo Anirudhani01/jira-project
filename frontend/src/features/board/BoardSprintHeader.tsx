@@ -133,7 +133,7 @@ function SprintBar({
 }) {
   return (
     <div className="min-w-0">
-      <div className="mb-1.5 flex justify-between gap-2 text-xs text-[var(--board-muted)]">
+      <div className="mb-1.5 flex justify-between gap-2 text-xs text-fg-subtle">
         <span>{label}</span>
         <span className="tabular-nums">{text}</span>
       </div>
@@ -146,10 +146,7 @@ function SprintBar({
         className="h-1.5 rounded-full bg-surface-2"
       >
         <div
-          className={cn(
-            'h-1.5 rounded-full',
-            tone === 'accent' ? 'bg-[var(--board-accent)]' : 'bg-fg-subtle',
-          )}
+          className={cn('h-1.5 rounded-full', tone === 'accent' ? 'bg-accent' : 'bg-fg-subtle')}
           style={{ width: `${String(percent)}%` }}
         />
       </div>
@@ -187,22 +184,21 @@ export function BoardSprintHeader({
     <div
       className={cn(
         'flex flex-wrap items-start justify-between gap-4 rounded-lg border border-line bg-surface px-4 py-3',
-        boardChrome &&
-          'board-sprint-card gap-x-8 gap-y-4 border-[var(--board-border)] bg-[var(--board-surface)] px-5 py-4',
+        boardChrome && 'board-sprint-card gap-x-8 gap-y-4 border-line bg-surface px-5 py-4',
       )}
     >
       <div className="min-w-0 space-y-2">
         <div
           className={cn(
             'flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-muted',
-            boardChrome && 'text-[var(--board-muted)]',
+            boardChrome && 'text-fg-subtle',
           )}
         >
           <CalendarDays
-            className={cn('size-4 shrink-0', boardChrome && 'text-[var(--board-accent)]')}
+            className={cn('size-4 shrink-0', boardChrome && 'text-accent')}
             aria-hidden="true"
           />
-          <span className={cn('font-medium text-fg', boardChrome && 'text-[var(--board-text)]')}>
+          <span className={cn('font-medium text-fg', boardChrome && 'text-fg')}>
             {sprintRef.name}
           </span>
           {detail ? (
@@ -240,14 +236,11 @@ export function BoardSprintHeader({
           <p
             className={cn(
               'flex max-w-3xl items-start gap-2 text-sm text-fg-muted',
-              boardChrome && 'text-[var(--board-muted)]',
+              boardChrome && 'text-fg-subtle',
             )}
           >
             {boardChrome ? (
-              <Target
-                className="mt-0.5 size-4 shrink-0 text-[var(--board-accent)]"
-                aria-hidden="true"
-              />
+              <Target className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
             ) : null}
             <span>{detail.goal}</span>
           </p>

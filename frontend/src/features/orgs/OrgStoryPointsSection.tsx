@@ -16,22 +16,20 @@ import {
 
 import { useOrgSettings, useUpdateOrgSettings } from './api';
 
-const checkboxClass = cn(
-  'size-4 rounded border border-[var(--admin-border)] accent-[var(--admin-accent)]',
-);
+const checkboxClass = cn('size-4 rounded border border-line accent-accent');
 
 function ReadOnlyStoryPoints({ enabled, max }: { enabled: boolean; max: number }) {
   return (
     <dl className="space-y-3 text-sm">
       <div>
-        <dt className="font-medium text-[var(--admin-muted)]">Story points</dt>
-        <dd className="mt-1 text-[var(--admin-text)]">{formatEnabledLabel(enabled)}</dd>
+        <dt className="font-medium text-fg-subtle">Story points</dt>
+        <dd className="mt-1 text-fg">{formatEnabledLabel(enabled)}</dd>
       </div>
       <div>
-        <dt className="font-medium text-[var(--admin-muted)]">Maximum value</dt>
-        <dd className="mt-1 font-mono text-[var(--admin-text)]">{max}</dd>
+        <dt className="font-medium text-fg-subtle">Maximum value</dt>
+        <dd className="mt-1 font-mono text-fg">{max}</dd>
       </div>
-      <p className="text-[var(--admin-muted)]">
+      <p className="text-fg-subtle">
         Only organization owners and admins can change story points settings.
       </p>
     </dl>
@@ -93,12 +91,12 @@ function StoryPointsForm({ slug, enabled, max }: { slug: string; enabled: boolea
     <form onSubmit={(e) => void onSubmit(e)} noValidate className="max-w-md space-y-4">
       <FormError>{failure}</FormError>
       {policyWarning ? (
-        <p role="status" className="text-sm text-[var(--admin-muted)]">
+        <p role="status" className="text-sm text-fg-subtle">
           {policyWarning}
         </p>
       ) : null}
       {update.isSuccess ? (
-        <p role="status" className="text-sm text-[var(--admin-text)]">
+        <p role="status" className="text-sm text-fg">
           Story points settings saved.
         </p>
       ) : null}
@@ -108,7 +106,7 @@ function StoryPointsForm({ slug, enabled, max }: { slug: string; enabled: boolea
         error={form.formState.errors.story_points_enabled?.message ?? null}
       >
         {(field) => (
-          <label className="flex items-center gap-2 text-sm text-[var(--admin-text)]">
+          <label className="flex items-center gap-2 text-sm text-fg">
             <input
               id={field.id}
               type="checkbox"

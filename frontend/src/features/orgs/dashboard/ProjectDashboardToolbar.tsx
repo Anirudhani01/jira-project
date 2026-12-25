@@ -12,7 +12,7 @@ import type {
 } from './projectDashboardFilters';
 
 const selectClass =
-  'h-9 min-w-0 rounded-lg border border-[var(--control-border)] bg-[var(--org-dash-surface)] px-3 text-sm text-[var(--org-dash-text)] outline-none focus:border-[var(--org-dash-accent)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--org-dash-accent)_20%,transparent)]';
+  'h-9 min-w-0 rounded-lg border border-[var(--control-border)] bg-surface px-3 text-sm text-fg outline-none focus:border-accent focus:ring-2 focus:ring-[color-mix(in_srgb,var(--accent)_20%,transparent)]';
 
 export function ProjectDashboardToolbar({
   filters,
@@ -31,7 +31,7 @@ export function ProjectDashboardToolbar({
             Search projects
           </label>
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--org-dash-muted)]"
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-fg-subtle"
             aria-hidden
           />
           <input
@@ -91,14 +91,11 @@ export function ProjectDashboardToolbar({
             <option value="name-desc">Name (Z–A)</option>
             <option value="key-asc">Project key</option>
           </select>
-          <div className="flex rounded-lg border border-[var(--org-dash-border)] bg-[var(--org-dash-surface)] p-0.5">
+          <div className="flex rounded-lg border border-line bg-surface p-0.5">
             <IconButton
               label="Grid view"
               size="sm"
-              className={cn(
-                filters.view === 'grid' &&
-                  'org-dash-on-accent-soft bg-[var(--org-dash-accent-soft)]',
-              )}
+              className={cn(filters.view === 'grid' && 'org-dash-on-accent-soft bg-accent-soft')}
               aria-pressed={filters.view === 'grid'}
               onClick={() => {
                 onChange({ view: 'grid' satisfies ProjectViewMode });
@@ -109,10 +106,7 @@ export function ProjectDashboardToolbar({
             <IconButton
               label="List view"
               size="sm"
-              className={cn(
-                filters.view === 'list' &&
-                  'org-dash-on-accent-soft bg-[var(--org-dash-accent-soft)]',
-              )}
+              className={cn(filters.view === 'list' && 'org-dash-on-accent-soft bg-accent-soft')}
               aria-pressed={filters.view === 'list'}
               onClick={() => {
                 onChange({ view: 'list' satisfies ProjectViewMode });
@@ -123,7 +117,7 @@ export function ProjectDashboardToolbar({
           </div>
         </div>
       </div>
-      <p className="text-xs text-[var(--org-dash-muted)]" aria-live="polite">
+      <p className="text-xs text-fg-subtle" aria-live="polite">
         {resultCount === 1 ? '1 project' : `${resultCount} projects`}
       </p>
     </div>

@@ -7,58 +7,65 @@
    One neutral ramp per theme, three text roles, ONE accent. The org dashboard, admin and
    board shells below read these tokens; they no longer carry colours of their own. */
 :root {
-  --bg: #f4f6fa;
+  /* Light theme: the M2.5 enterprise palette (docs/ui-redesign/evidence/2026-12-06-m25-ui-ux). */
+  --bg: #f7f8fa;
   --surface: #ffffff;
-  --surface-2: #e9eef5; /* sunken: columns, wells */
-  --surface-hover: #f8fafc;
-  --line: #e2e8f0;
-  --line-strong: #cbd5e1;
-  --fg: #0f172a;
-  --fg-muted: #475569;
-  --fg-subtle: #586a82;
+  --surface-2: #f3f4f6; /* secondary surface: board columns, wells, chips */
+  --surface-hover: #f1f5f9;
+  --sidebar-bg: #fafbfc;
+  --line: #e5e7eb; /* cards and dividers */
+  --line-strong: #d1d5db;
+  --fg: #172033;
+  --fg-muted: #475467;
+  --fg-subtle: #667085; /* metadata; >= 4.5:1 on surface, bg and surface-2 */
+  --fg-disabled: #98a2b3;
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
-  --accent-soft: #e8f0ff;
+  --accent-soft: #eff6ff;
+  --accent-border: #bfdbfe;
   --accent-fg: #ffffff;
   --accent-on-soft: #1d4ed8; /* accent used as text on --accent-soft */
   --link: #1d4ed8;
-  --control-border: #64748b; /* edge of inputs and buttons: 3:1 on surfaces (WCAG 1.4.11) */
+  /* Edge of inputs, selects and secondary buttons: >= 3:1 on surface and bg (WCAG 1.4.11). */
+  --control-border: #848ea0;
   --logo-bg: var(--accent);
-  --danger: #c81e1e;
-  --danger-soft: #fdecec;
-  --warning: #a35a00;
-  --warning-soft: #fff3df;
-  --success: #17703a;
-  --success-soft: #e3f5ea;
-  --info: #0b6fa8;
-  --info-soft: #e1f2fb;
-  --status-todo: #586a82;
-  --status-todo-soft: #e9eef5;
-  --status-in-progress: #0b6fa8;
-  --status-in-progress-soft: #e1f2fb;
-  --status-in-review: #6a45d6;
-  --status-in-review-soft: #efeaff;
-  --status-done: #0d5c2e;
-  --status-done-soft: #e3f5ea;
+  --danger: #b91c1c; /* error text */
+  --danger-border: #dc2626; /* error icons and borders */
+  --danger-soft: #fef2f2;
+  --warning: #b45309;
+  --warning-soft: #fffbeb;
+  --success: #15803d;
+  --success-soft: #f0fdf4;
+  --info: #2563eb;
+  --info-soft: #eff6ff;
+  --status-todo: #667085; /* neutral */
+  --status-todo-soft: #f3f4f6;
+  --status-in-progress: #2563eb; /* information */
+  --status-in-progress-soft: #eff6ff;
+  --status-in-review: #b45309; /* warning: awaiting action (no violet) */
+  --status-in-review-soft: #fffbeb;
+  --status-done: #15803d; /* success */
+  --status-done-soft: #f0fdf4;
   /* Chart colours for the project Summary bar. Same hues as the status tokens, re-stepped so the
      neighbouring segments stay >= 15 delta-E apart in normal vision and >= 3:1 against the card
      (checked with the dataviz validator; the status lozenges keep the tokens above). */
-  --chart-todo: #8a8f98;
-  --chart-in-progress: #0b6fa8;
-  --chart-done: #0d5c2e;
+  --chart-todo: #667085;
+  --chart-in-progress: #2563eb;
+  --chart-done: #15803d;
   --epic: #b4308a;
-  --story: #17803d;
+  --story: #15803d;
   --task: #2563eb;
-  --bug: #c81e1e;
+  --bug: #dc2626;
   --subtask: #0e7490;
-  --p-highest: #c81e1e;
-  --p-high: #d9480f;
-  --p-medium: #b7791f;
-  --p-low: #2563eb;
-  --p-lowest: #71717a;
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05);
-  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.08);
-  --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.16);
+  --p-highest: #dc2626;
+  --p-high: #b45309;
+  --p-medium: #2563eb;
+  --p-low: #667085;
+  --p-lowest: #667085;
+  /* Elevation: cards, dropdowns, dialogs. Borders carry most separation; shadows stay subtle. */
+  --shadow-sm: 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-md: 0 4px 12px rgb(16 24 40 / 0.08);
+  --shadow-lg: 0 12px 32px rgb(16 24 40 / 0.12);
   color-scheme: light;
 }
 
@@ -71,14 +78,17 @@
   --surface: #fbfaf7;
   --surface-2: #ecebe5;
   --surface-hover: #f1efea;
+  --sidebar-bg: #f8f7f3;
   --line: #dddad1;
   --line-strong: #bdb9ad;
   --fg: #111111;
   --fg-muted: #44433f;
   --fg-subtle: #66645e;
+  --fg-disabled: #9a978e;
   --accent: #111111;
   --accent-hover: #000000;
   --accent-soft: #e7e5de;
+  --accent-border: #bdb9ad;
   --accent-fg: #faf9f5;
   --accent-on-soft: #111111;
   --link: #111111;
@@ -100,20 +110,26 @@
   --surface: #19191b;
   --surface-2: #101011;
   --surface-hover: #202023;
+  --sidebar-bg: #161618;
   --line: #2a2a2e;
   --line-strong: #3b3b41;
   --fg: #ededed;
   --fg-muted: #a1a1a6;
   --fg-subtle: #8a8a90;
-  --accent: #b69cff;
-  --accent-hover: #cdbcff;
-  --accent-soft: #2a2347;
-  --accent-fg: #1b1330;
-  --accent-on-soft: #d9ccff;
-  --link: #c7b3ff;
+  --fg-disabled: #636369;
+  /* Blue accent (was violet): light enough for >= 4.5:1 text on --surface, and dark text
+     on it for >= 4.5:1 inside primary buttons. */
+  --accent: #7aa7ff;
+  --accent-hover: #9cbcff;
+  --accent-soft: #172440;
+  --accent-border: #2c4470;
+  --accent-fg: #0b1220;
+  --accent-on-soft: #b9d0ff;
+  --link: #9cbcff;
   --control-border: #6c6c74;
   --logo-bg: #ededed;
   --danger: #ff8a8a;
+  --danger-border: #ff8a8a;
   --danger-soft: #3a1c22;
   --warning: #f5b351;
   --warning-soft: #3a2a12;
@@ -125,8 +141,8 @@
   --status-todo-soft: #202023;
   --status-in-progress: #6cc3f0;
   --status-in-progress-soft: #12303f;
-  --status-in-review: #b69cff;
-  --status-in-review-soft: #2a2150;
+  --status-in-review: #f5b351;
+  --status-in-review-soft: #3a2a12;
   --status-done: #6dd49a;
   --status-done-soft: #14301f;
   --chart-todo: #7c7c84;
@@ -155,6 +171,7 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-surface-hover: var(--surface-hover);
+  --color-sidebar: var(--sidebar-bg);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-control: var(--control-border);
@@ -162,11 +179,16 @@
   --color-fg: var(--fg);
   --color-fg-muted: var(--fg-muted);
   --color-fg-subtle: var(--fg-subtle);
+  --color-fg-disabled: var(--fg-disabled);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
   --color-accent-fg: var(--accent-fg);
+  --color-accent-border: var(--accent-border);
+  --color-accent-on-soft: var(--accent-on-soft);
+  --color-link: var(--link);
   --color-danger: var(--danger);
+  --color-danger-border: var(--danger-border);
   --color-danger-soft: var(--danger-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
@@ -177,11 +199,16 @@
   --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
-  /* Radius scale: tags 4, controls 8, cards 12, panels and dialogs 16. */
-  --radius-sm: 4px;
+  /* Radius scale (M2.5): small controls and tags 6, buttons and inputs 8, cards 12,
+     panels and dialogs 12. Pills use rounded-full. */
+  --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
-  --radius-xl: 16px;
+  --radius-xl: 12px;
+  /* Type scale: page title text-2xl (24/600), section text-lg (18/600), card title text-base
+     (15-16/600), body text-sm (14), supporting text-support (13), metadata text-xs (12). */
+  --text-support: 0.8125rem;
+  --text-support--line-height: 1.25rem;
 }
 
 .auth-marketing-panel {
@@ -201,60 +228,41 @@
 .org-dashboard-shell,
 .admin-shell,
 .board-shell {
-  --shell-bg: var(--bg);
-  --shell-surface: var(--surface);
-  --shell-text: var(--fg);
-  --shell-muted: var(--fg-subtle);
-  --shell-border: var(--line);
-  --shell-accent: var(--accent);
-  --shell-accent-soft: var(--accent-soft);
-  --shell-accent-hover: var(--accent-hover);
-  --shell-link: var(--link);
 }
 
 /* Organization dashboard shell. */
 .org-dashboard-shell {
-  --org-dash-bg: var(--shell-bg);
-  --org-dash-surface: var(--shell-surface);
-  --org-dash-text: var(--shell-text);
-  --org-dash-muted: var(--shell-muted);
-  --org-dash-border: var(--shell-border);
-  --org-dash-accent: var(--shell-accent);
-  --org-dash-accent-soft: var(--shell-accent-soft);
-  --org-dash-accent-hover: var(--shell-accent-hover);
-  --org-dash-accent-on-soft: var(--accent-on-soft);
-  --org-dash-link: var(--shell-link);
-  background-color: var(--org-dash-bg);
-  color: var(--org-dash-text);
+  background-color: var(--bg);
+  color: var(--fg);
 }
 
 .org-dashboard-shell .org-dash-search:focus {
-  border-color: var(--org-dash-accent);
+  border-color: var(--accent);
 }
 
 .org-dashboard-shell .org-dash-btn-primary {
   border: none;
-  background: var(--org-dash-accent) !important;
+  background: var(--accent) !important;
   color: var(--accent-fg) !important;
 }
 
 .org-dashboard-shell .org-dash-btn-primary:hover {
-  background: var(--org-dash-accent-hover) !important;
+  background: var(--accent-hover) !important;
 }
 
 .org-dashboard-shell .org-dash-btn-secondary {
-  border-color: var(--org-dash-border) !important;
-  background: var(--org-dash-surface) !important;
-  color: var(--org-dash-text) !important;
+  border-color: var(--line) !important;
+  background: var(--surface) !important;
+  color: var(--fg) !important;
 }
 
 .org-dashboard-shell .org-dash-link {
-  color: var(--org-dash-link);
+  color: var(--link);
 }
 
 .org-dashboard-shell .org-dash-card {
-  border-color: var(--org-dash-border);
-  background: var(--org-dash-surface);
+  border-color: var(--line);
+  background: var(--surface);
   border-radius: 12px;
   box-shadow: var(--shadow-sm);
   transition:
@@ -267,77 +275,50 @@
 }
 
 .org-dashboard-shell .org-dashboard :focus-visible {
-  outline-color: var(--org-dash-accent);
+  outline-color: var(--accent);
 }
 
 .org-dashboard-shell .org-dash-topbar,
 .org-dashboard-shell .org-dash-sidebar,
 .org-dashboard-shell .org-dash-search {
-  background: var(--org-dash-surface);
+  background: var(--surface);
 }
 
 /* Enterprise Administration shell. */
 .admin-shell {
-  --admin-bg: var(--shell-bg);
-  --admin-surface: var(--shell-surface);
-  --admin-text: var(--shell-text);
-  --admin-muted: var(--shell-muted);
-  --admin-border: var(--shell-border);
-  --admin-accent: var(--shell-accent);
-  --admin-accent-soft: var(--shell-accent-soft);
-  --admin-accent-hover: var(--shell-accent-hover);
-  --admin-accent-on-soft: var(--accent-on-soft);
-  background-color: var(--admin-bg);
-  color: var(--admin-text);
+  background-color: var(--bg);
+  color: var(--fg);
 }
 
 /* The organization dashboard tabs (Settings, Audit log, Members) reuse the administration pages
    in place, so the dashboard shell offers the same --admin-* aliases of the shell tokens. */
 .org-dashboard-shell {
-  --admin-bg: var(--shell-bg);
-  --admin-surface: var(--shell-surface);
-  --admin-text: var(--shell-text);
-  --admin-muted: var(--shell-muted);
-  --admin-border: var(--shell-border);
-  --admin-accent: var(--shell-accent);
-  --admin-accent-soft: var(--shell-accent-soft);
-  --admin-accent-hover: var(--shell-accent-hover);
-  --admin-accent-on-soft: var(--accent-on-soft);
 }
 
 .admin-shell .admin-page :focus-visible,
 .org-dashboard-shell .admin-page :focus-visible {
-  outline-color: var(--admin-accent);
+  outline-color: var(--accent);
 }
 
 .admin-shell .admin-card,
 .org-dashboard-shell .admin-card {
-  border-color: var(--admin-border);
-  background: var(--admin-surface);
+  border-color: var(--line);
+  background: var(--surface);
   box-shadow: var(--shadow-sm);
 }
 
 /* Project board shell — scoped to `/o/:org/p/:key/board` only. */
 .board-shell {
-  --board-bg: var(--shell-bg);
-  --board-surface: var(--shell-surface);
-  --board-text: var(--shell-text);
-  --board-muted: var(--shell-muted);
-  --board-border: var(--shell-border);
-  --board-accent: var(--shell-accent);
-  --board-accent-soft: var(--shell-accent-soft);
-  --board-accent-hover: var(--shell-accent-hover);
-  --board-link: var(--shell-link);
-  background-color: var(--board-bg);
-  color: var(--board-text);
+  background-color: var(--bg);
+  color: var(--fg);
   width: 100%;
   max-width: 100%;
   overflow-x: clip;
 }
 
 .board-shell .board-topbar {
-  background: var(--board-surface);
-  border-color: var(--board-border);
+  background: var(--surface);
+  border-color: var(--line);
 }
 
 @media (max-width: 639px) {
@@ -354,63 +335,63 @@
 
 .board-shell .board-sidebar {
   width: 240px;
-  background: var(--board-surface);
-  border-color: var(--board-border);
+  background: var(--surface);
+  border-color: var(--line);
 }
 
 .board-shell .board-sidebar-nav-active {
-  border-left: 3px solid var(--board-accent);
-  background: var(--board-accent-soft);
-  color: var(--board-accent);
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
   font-weight: 500;
 }
 
 .board-shell .board-sidebar-nav-active svg {
-  color: var(--board-accent);
+  color: var(--accent);
 }
 
 .board-shell .board-search {
   border-color: var(--control-border);
-  background: var(--board-surface);
+  background: var(--surface);
 }
 
 .board-shell .board-search:focus {
-  border-color: var(--board-accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--board-accent) 22%, transparent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 .board-shell .board-kbd {
-  border-color: var(--board-border);
-  background: var(--board-bg);
+  border-color: var(--line);
+  background: var(--bg);
 }
 
 .board-shell .board-logo {
-  background: var(--board-accent);
+  background: var(--accent);
   color: var(--accent-fg);
 }
 
 .board-shell .board-btn-primary {
   border: none;
-  background: var(--board-accent) !important;
+  background: var(--accent) !important;
   color: var(--accent-fg) !important;
 }
 
 .board-shell .board-btn-primary:hover {
-  background: var(--board-accent-hover) !important;
+  background: var(--accent-hover) !important;
 }
 
 .board-shell .board-btn-secondary {
   border: 1px solid var(--control-border);
-  background: var(--board-surface) !important;
-  color: var(--board-text) !important;
+  background: var(--surface) !important;
+  color: var(--fg) !important;
 }
 
 .board-shell .board-btn-secondary:hover {
-  background: var(--board-bg) !important;
+  background: var(--bg) !important;
 }
 
 .board-shell .board-page-breadcrumb a {
-  color: var(--board-link);
+  color: var(--link);
   text-decoration: none;
 }
 
@@ -419,11 +400,11 @@
 }
 
 .board-shell .board-page-breadcrumb [aria-current='page'] {
-  color: var(--board-muted);
+  color: var(--fg-subtle);
 }
 
 .board-shell .board-page-title {
-  color: var(--board-text);
+  color: var(--fg);
 }
 
 .board-shell .board-sprint-card {
@@ -432,9 +413,9 @@
 }
 
 .board-shell .board-filter-toolbar .board-filter-select:focus {
-  border-color: var(--board-accent);
+  border-color: var(--accent);
   outline: none;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--board-accent) 20%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 .board-shell .board-page {
@@ -451,7 +432,7 @@
   gap: 0.125rem;
   border: 1px solid var(--control-border);
   border-radius: 9999px;
-  background: var(--board-surface);
+  background: var(--surface);
   padding: 0.25rem 0.625rem 0.25rem 0.75rem;
   font-size: 0.8125rem;
   line-height: 1.25rem;
@@ -535,8 +516,8 @@ body:has(.board-shell) {
   --board-col-bg: var(--surface-2);
   --board-col-dot-todo: var(--status-todo);
   --board-col-dot-in-progress: var(--status-in-progress);
-  --board-col-dot-in-review: var(--warning);
-  --board-col-dot-done: var(--success);
+  --board-col-dot-in-review: var(--status-in-review); /* same colour as the status lozenge */
+  --board-col-dot-done: var(--status-done);
 }
 
 .board-shell .board-column-well {
@@ -598,20 +579,12 @@ body:has(.board-shell) {
   line-height: 1.25rem;
   border: none;
   background: color-mix(in srgb, var(--fg) 8%, transparent);
-  color: var(--board-muted);
+  color: var(--fg-subtle);
   font-weight: 500;
 }
 
 .board-shell .board-column-list > li:not(.board-column-empty) {
   border-radius: 0.5rem;
-}
-
-.board-shell .board-issue-key {
-  color: var(--board-link);
-}
-
-.board-shell .board-issue-card:hover {
-  box-shadow: var(--shadow-md);
 }
 
 /* Decorative avatars draw their initials here instead of as text (see Avatar `decorative`). */
@@ -642,7 +615,7 @@ select:not([multiple]):not([size]):not(.board-filter-select) {
   appearance: none;
   height: 2rem;
   padding: 0 2rem 0 0.75rem;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-md);
   background-color: var(--surface);
   color: var(--fg);
@@ -775,6 +748,15 @@ textarea:focus-visible {
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+  /* Native checkboxes and radios (bulk selection keeps native shift-click behaviour) share the
+     accent and one size with the design-system Checkbox and Radio. */
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: var(--accent);
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
   }
   a {
     color: var(--accent);

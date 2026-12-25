@@ -32,7 +32,7 @@ export function ProjectTemplateView({
               <Icon className="size-9" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h1 id="template-title" className="text-2xl font-medium text-fg sm:text-3xl">
+              <h1 id="template-title" className="text-2xl font-semibold text-fg sm:text-3xl">
                 {template.label}
               </h1>
               <p className="mt-1 text-base text-fg-muted">{template.description}</p>

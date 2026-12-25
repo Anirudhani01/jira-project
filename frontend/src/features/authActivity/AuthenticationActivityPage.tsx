@@ -57,10 +57,7 @@ function AuthenticationActivityContent() {
         className="admin-card space-y-4 rounded-xl border p-5 sm:p-6"
         aria-labelledby="auth-activity-filters-heading"
       >
-        <h2
-          id="auth-activity-filters-heading"
-          className="text-lg font-medium text-[var(--admin-text)]"
-        >
+        <h2 id="auth-activity-filters-heading" className="text-lg font-semibold text-fg">
           Filters
         </h2>
         <AuthenticationActivityFilters
@@ -77,14 +74,11 @@ function AuthenticationActivityContent() {
         aria-busy={showInitialLoading || showRefetchLoading}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2
-            id="auth-activity-table-heading"
-            className="text-lg font-medium text-[var(--admin-text)]"
-          >
+          <h2 id="auth-activity-table-heading" className="text-lg font-semibold text-fg">
             Activity
           </h2>
           {showRefetchLoading ? (
-            <p className="text-sm text-[var(--admin-muted)]" role="status">
+            <p className="text-sm text-fg-subtle" role="status">
               Updating results…
             </p>
           ) : null}
@@ -103,13 +97,13 @@ function AuthenticationActivityContent() {
         ) : null}
 
         {activity.isSuccess && items.length === 0 && !filtersActive ? (
-          <p className="text-sm text-[var(--admin-muted)]">
+          <p className="text-sm text-fg-subtle">
             No authentication activity has been recorded for this organization yet.
           </p>
         ) : null}
 
         {activity.isSuccess && items.length === 0 && filtersActive ? (
-          <p className="text-sm text-[var(--admin-muted)]">
+          <p className="text-sm text-fg-subtle">
             No activity matches the selected filters. Try adjusting the member, event type, or date
             range.
           </p>
@@ -121,7 +115,7 @@ function AuthenticationActivityContent() {
               <table className="w-full min-w-[36rem] text-left text-sm">
                 <caption className="sr-only">Authentication activity, newest first</caption>
                 <thead>
-                  <tr className="border-b border-[var(--admin-border)] text-[var(--admin-muted)]">
+                  <tr className="border-b border-line text-fg-subtle">
                     <th scope="col" className="py-2 pr-3 font-medium">
                       Member
                     </th>

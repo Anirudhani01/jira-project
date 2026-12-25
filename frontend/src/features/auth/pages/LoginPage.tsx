@@ -64,7 +64,7 @@ export function LoginPage() {
         className="mx-auto w-full max-w-[400px] space-y-8 py-4 lg:py-0"
       >
         <div className="space-y-3">
-          <h1 id="login-title" className="text-3xl font-medium leading-tight text-fg xl:text-3xl">
+          <h1 id="login-title" className="text-3xl font-semibold leading-tight text-fg xl:text-3xl">
             Sign in to your workspace
           </h1>
           <p className="text-base leading-relaxed text-fg-muted">Use your email and password</p>

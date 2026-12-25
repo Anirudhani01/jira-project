@@ -27,7 +27,7 @@ function projectPaths(org: string, key: string) {
 function LazyProjectWorkflow({ org, project }: { org: string; project: ProjectSummary }) {
   const workflow = useWorkflow(org, project.key, { enabled: true });
   return (
-    <div className="border-t border-[var(--admin-border)] bg-[var(--admin-bg)] px-4 py-4 sm:px-5">
+    <div className="border-t border-line bg-bg px-4 py-4 sm:px-5">
       <ProjectWorkflowSection
         org={org}
         workflow={workflow}
@@ -60,7 +60,7 @@ function ProjectWorkflowRow({
         <div className="flex min-w-0 flex-1 items-start gap-2">
           <button
             type="button"
-            className="mt-0.5 shrink-0 rounded-md p-1 text-[var(--admin-muted)] hover:bg-[var(--admin-accent-soft)] hover:text-[var(--admin-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--admin-accent)]"
+            className="mt-0.5 shrink-0 rounded-md p-1 text-fg-subtle hover:bg-accent-soft hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             aria-expanded={expanded}
             aria-controls={panelId}
             onClick={onToggle}
@@ -75,9 +75,9 @@ function ProjectWorkflowRow({
             )}
           </button>
           <div className="min-w-0 space-y-1">
-            <p className="truncate text-base font-medium text-[var(--admin-text)]">
+            <p className="truncate text-base font-semibold text-fg">
               <span className="font-mono text-sm">{project.key}</span>
-              <span className="text-[var(--admin-muted)]"> · </span>
+              <span className="text-fg-subtle"> · </span>
               {project.name}
             </p>
             <div className="flex flex-wrap items-center gap-2">

@@ -28,21 +28,21 @@ export function AuditEventRow({
 
   return (
     <>
-      <tr className="border-b border-[var(--admin-border)] align-middle">
-        <td className="py-3 pr-3 whitespace-nowrap text-[var(--admin-muted)]">
+      <tr className="border-b border-line align-middle">
+        <td className="py-3 pr-3 whitespace-nowrap text-fg-subtle">
           <time dateTime={event.created_at}>{orgFormat.formatDateTime(event.created_at)}</time>
         </td>
-        <td className="py-3 pr-3 whitespace-nowrap text-[var(--admin-text)]">
+        <td className="py-3 pr-3 whitespace-nowrap text-fg">
           {formatAuditActor(event.actor_user_id, memberById, membersLoaded)}
         </td>
-        <td className="py-3 pr-3 font-mono text-[var(--admin-text)]">{event.action}</td>
+        <td className="py-3 pr-3 font-mono text-fg">{event.action}</td>
         <td className="py-3 pr-3">
           <Badge tone={event.outcome === 'success' ? 'success' : 'danger'}>{event.outcome}</Badge>
         </td>
-        <td className="hidden max-w-[10rem] py-3 pr-3 break-words text-[var(--admin-text)] sm:table-cell sm:max-w-none">
+        <td className="hidden max-w-[10rem] py-3 pr-3 break-words text-fg sm:table-cell sm:max-w-none">
           {targetText ?? '—'}
         </td>
-        <td className="max-w-[14rem] py-3 font-mono text-xs break-words text-[var(--admin-muted)] sm:max-w-md">
+        <td className="max-w-[14rem] py-3 font-mono text-xs break-words text-fg-subtle sm:max-w-md">
           {entries.length === 0 ? (
             '—'
           ) : (
@@ -54,7 +54,7 @@ export function AuditEventRow({
                 onClick={() => {
                   setOpen((value) => !value);
                 }}
-                className="mr-1 inline-flex align-middle text-[var(--admin-muted)] hover:text-[var(--admin-text)]"
+                className="mr-1 inline-flex align-middle text-fg-subtle hover:text-fg"
               >
                 {open ? (
                   <ChevronDown className="size-3.5" aria-hidden="true" />
@@ -68,18 +68,16 @@ export function AuditEventRow({
         </td>
       </tr>
       {open ? (
-        <tr className="border-b border-[var(--admin-border)] bg-[var(--admin-surface)]">
+        <tr className="border-b border-line bg-surface">
           <td colSpan={6} className="px-3 py-2">
             {targetText ? (
-              <p className="mb-2 text-sm text-[var(--admin-muted)] sm:hidden">
-                Target: {targetText}
-              </p>
+              <p className="mb-2 text-sm text-fg-subtle sm:hidden">Target: {targetText}</p>
             ) : null}
-            <pre className="overflow-x-auto font-mono text-xs text-[var(--admin-text)]">
+            <pre className="overflow-x-auto font-mono text-xs text-fg">
               {JSON.stringify(event.metadata, null, 2)}
             </pre>
             {event.request_id ? (
-              <p className="mt-1 text-xs text-[var(--admin-muted)]">Request {event.request_id}</p>
+              <p className="mt-1 text-xs text-fg-subtle">Request {event.request_id}</p>
             ) : null}
           </td>
         </tr>

@@ -1,6 +1,7 @@
 import { ArrowRight, CalendarDays } from 'lucide-react';
 import { createContext, useContext, useMemo, useState, type SyntheticEvent } from 'react';
 
+import { Avatar } from '../../components/ui/Avatar';
 import { Button } from '../../components/ui/Button';
 import { TypeIcon } from '../../components/ui/IssueIcons';
 import { statusLozengeClassName } from '../../components/ui/statusStyles';
@@ -159,15 +160,18 @@ function ActivityDetail({ activity }: { activity: IssueActivity }) {
 function ActivityRow({ activity }: { activity: IssueActivity }) {
   const actor = activity.actor?.display_name ?? 'System';
   return (
-    <li className="text-sm text-fg">
-      <span className="font-medium">{actor}</span>{' '}
-      <span className="text-fg-muted">
-        <ActivityDetail activity={activity} />
-      </span>
-      <span className="text-fg-subtle"> · </span>
-      <time className="text-fg-muted" dateTime={activity.created_at}>
-        {formatRelativeTime(activity.created_at)}
-      </time>
+    <li className="flex items-start gap-3 text-sm text-fg">
+      <Avatar name={actor} size="xs" decorative className="mt-0.5 shrink-0" />
+      <p className="min-w-0 flex-1 border-b border-line pb-3">
+        <span className="font-medium">{actor}</span>{' '}
+        <span className="text-fg-muted">
+          <ActivityDetail activity={activity} />
+        </span>
+        <span className="text-fg-subtle"> · </span>
+        <time className="text-fg-subtle" dateTime={activity.created_at}>
+          {formatRelativeTime(activity.created_at)}
+        </time>
+      </p>
     </li>
   );
 }
@@ -209,77 +213,82 @@ function CommentRow({
       ref={(node) => {
         if (target && node) node.scrollIntoView({ block: 'center' });
       }}
-      className={`rounded-lg border bg-surface-raised p-3 text-sm ${target ? 'border-accent ring-1 ring-accent' : 'border-line'}`}
+      className={`flex items-start gap-3 text-sm`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-medium text-fg">{comment.author.display_name}</span>
-        <time className="text-xs text-fg-muted" dateTime={comment.created_at}>
-          {formatRelativeTime(comment.created_at)}
-          {comment.edited_at ? ' · edited' : ''}
-        </time>
-      </div>
-      {isEditing ? (
-        <div className="mt-2 space-y-2">
-          <textarea
-            aria-label="Edit comment"
-            className="w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm"
-            rows={3}
-            maxLength={32000}
-            value={editDraft}
-            onChange={(e) => {
-              onEditDraftChange(e.target.value);
-            }}
-          />
-          <FormError>{commentMutationError(updateError)}</FormError>
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              size="sm"
-              variant="primary"
-              disabled={updatePending}
-              onClick={() => {
-                onSaveEdit(comment.id);
-              }}
-            >
-              Save
-            </Button>
-            <Button type="button" size="sm" variant="ghost" onClick={onCancelEdit}>
-              Cancel
-            </Button>
-          </div>
+      <Avatar name={comment.author.display_name} size="xs" decorative className="mt-1 shrink-0" />
+      <div
+        className={`min-w-0 flex-1 rounded-lg border bg-surface p-3 ${target ? 'border-accent ring-1 ring-accent' : 'border-line'}`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-medium text-fg">{comment.author.display_name}</span>
+          <time className="text-xs text-fg-muted" dateTime={comment.created_at}>
+            {formatRelativeTime(comment.created_at)}
+            {comment.edited_at ? ' · edited' : ''}
+          </time>
         </div>
-      ) : (
-        <>
-          <div
-            className="prose prose-sm mt-2 max-w-none text-fg"
-            dangerouslySetInnerHTML={{ __html: comment.body_html }}
-          />
-          <div className="mt-2 flex gap-3 text-xs">
-            {comment.author.id === currentUserId ? (
-              <button
+        {isEditing ? (
+          <div className="mt-2 space-y-2">
+            <textarea
+              aria-label="Edit comment"
+              className="w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm"
+              rows={3}
+              maxLength={32000}
+              value={editDraft}
+              onChange={(e) => {
+                onEditDraftChange(e.target.value);
+              }}
+            />
+            <FormError>{commentMutationError(updateError)}</FormError>
+            <div className="flex gap-2">
+              <Button
                 type="button"
-                className="font-medium text-accent hover:underline"
+                size="sm"
+                variant="primary"
+                disabled={updatePending}
                 onClick={() => {
-                  onStartEdit(comment.id, comment.body);
+                  onSaveEdit(comment.id);
                 }}
               >
-                Edit
-              </button>
-            ) : null}
-            {comment.author.id === currentUserId || canDeleteAny ? (
-              <button
-                type="button"
-                className="font-medium text-danger hover:underline"
-                onClick={() => {
-                  onDelete(comment.id);
-                }}
-              >
-                Delete
-              </button>
-            ) : null}
+                Save
+              </Button>
+              <Button type="button" size="sm" variant="ghost" onClick={onCancelEdit}>
+                Cancel
+              </Button>
+            </div>
           </div>
-        </>
-      )}
+        ) : (
+          <>
+            <div
+              className="prose prose-sm mt-2 max-w-none text-fg"
+              dangerouslySetInnerHTML={{ __html: comment.body_html }}
+            />
+            <div className="mt-2 flex gap-3 text-xs">
+              {comment.author.id === currentUserId ? (
+                <button
+                  type="button"
+                  className="font-medium text-accent hover:underline"
+                  onClick={() => {
+                    onStartEdit(comment.id, comment.body);
+                  }}
+                >
+                  Edit
+                </button>
+              ) : null}
+              {comment.author.id === currentUserId || canDeleteAny ? (
+                <button
+                  type="button"
+                  className="font-medium text-danger hover:underline"
+                  onClick={() => {
+                    onDelete(comment.id);
+                  }}
+                >
+                  Delete
+                </button>
+              ) : null}
+            </div>
+          </>
+        )}
+      </div>
     </li>
   );
 }
@@ -305,7 +314,7 @@ function TimelineList({
     return <p className="text-sm text-fg-muted">No activity yet.</p>;
   }
   return (
-    <ol className="space-y-3">
+    <ol aria-label="Activity timeline" className="space-y-3">
       {entries.map((entry) =>
         entry.kind === 'activity' ? (
           <ActivityRow key={entry.key} activity={entry.activity} />
@@ -511,7 +520,7 @@ export function IssueActivitySection({
     <PeopleContext.Provider value={people}>
       <StatusCategoryContext.Provider value={statusCategories}>
         <section aria-labelledby="activity-title" className="space-y-4">
-          <h2 id="activity-title" className="text-base font-medium text-fg">
+          <h2 id="activity-title" className="text-base font-semibold text-fg">
             Activity
           </h2>
           {loading ? <LoadingState label="Loading activity" /> : null}

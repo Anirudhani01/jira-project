@@ -20,7 +20,7 @@ const schema = z.object({
   name: z.string().trim().min(1, 'Enter a name.').max(100, 'Use at most 100 characters.'),
 });
 
-const MUTED = 'text-[var(--admin-muted)]';
+const MUTED = 'text-fg-subtle';
 
 function roleLabel(role: string): string {
   return role.charAt(0).toUpperCase() + role.slice(1);
@@ -44,10 +44,10 @@ function Section({
       className="grid gap-x-10 gap-y-4 px-5 py-6 sm:px-6 md:grid-cols-[13rem_minmax(0,1fr)]"
     >
       <div className="space-y-1">
-        <h2 id={id} className="text-base font-medium text-[var(--admin-text)]">
+        <h2 id={id} className="text-base font-semibold text-fg">
           {title}
         </h2>
-        {help ? <p className={`text-sm ${MUTED}`}>{help}</p> : null}
+        {help ? <p className={`text-support ${MUTED}`}>{help}</p> : null}
       </div>
       <div className="min-w-0 space-y-4">{children}</div>
     </section>
@@ -59,7 +59,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid min-h-9 grid-cols-[9rem_minmax(0,1fr)] items-center gap-x-3 text-sm">
       <dt className={MUTED}>{label}</dt>
-      <dd className="min-w-0 text-[var(--admin-text)]">{children}</dd>
+      <dd className="min-w-0 text-fg">{children}</dd>
     </div>
   );
 }
@@ -95,7 +95,7 @@ function OrgRenameForm({ org }: { org: Org }) {
         <SubmitButton pending={rename.isPending}>Save</SubmitButton>
       </div>
       {rename.isSuccess ? (
-        <p role="status" className="text-sm text-[var(--admin-text)]">
+        <p role="status" className="text-sm text-fg">
           Name saved.
         </p>
       ) : null}
@@ -175,7 +175,7 @@ function RelatedLink({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0">
-        <p className="text-sm font-medium text-[var(--admin-text)]">{title}</p>
+        <p className="text-sm font-medium text-fg">{title}</p>
         <p className={`text-sm ${MUTED}`}>{description}</p>
       </div>
       <Button variant="secondary" size="sm" asChild>
@@ -191,7 +191,7 @@ function OrgSettingsContent({ org }: { org: Org }) {
   const adminBase = `/o/${org.slug}/admin`;
 
   return (
-    <div className="admin-card divide-y divide-[var(--admin-border)] rounded-xl border">
+    <div className="admin-card divide-y divide-line rounded-xl border">
       <Section
         id="org-settings-profile"
         title="Organization profile"

@@ -37,7 +37,7 @@ function AuditLogContent() {
         className="admin-card space-y-4 rounded-xl border p-5 sm:p-6"
         aria-labelledby="audit-filters-heading"
       >
-        <h2 id="audit-filters-heading" className="text-lg font-medium text-[var(--admin-text)]">
+        <h2 id="audit-filters-heading" className="text-lg font-semibold text-fg">
           Filters
         </h2>
         <AuditFilters
@@ -52,7 +52,7 @@ function AuditLogContent() {
         className="admin-card space-y-4 rounded-xl border p-5 sm:p-6"
         aria-labelledby="audit-events-heading"
       >
-        <h2 id="audit-events-heading" className="text-lg font-medium text-[var(--admin-text)]">
+        <h2 id="audit-events-heading" className="text-lg font-semibold text-fg">
           Events
         </h2>
         {events.isPending ? <LoadingState label="Loading events" /> : null}
@@ -66,14 +66,14 @@ function AuditLogContent() {
           )
         ) : null}
         {events.isSuccess && items.length === 0 ? (
-          <p className="text-sm text-[var(--admin-muted)]">No events match these filters.</p>
+          <p className="text-sm text-fg-subtle">No events match these filters.</p>
         ) : null}
         {items.length > 0 ? (
           <div className="min-w-0 max-w-full overflow-x-auto">
             <table className="w-full min-w-[40rem] text-left text-sm">
               <caption className="sr-only">Audit events, newest first</caption>
               <thead>
-                <tr className="border-b border-[var(--admin-border)] text-[var(--admin-muted)]">
+                <tr className="border-b border-line text-fg-subtle">
                   <th scope="col" className="py-2 pr-3 font-medium">
                     When
                   </th>

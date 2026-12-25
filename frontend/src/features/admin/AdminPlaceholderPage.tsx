@@ -12,7 +12,7 @@ export function AdminPlaceholderPage({
     <div className="admin-page space-y-6">
       <PageHeader title={title} titleId="admin-placeholder-title" description={description} />
       <div className="admin-card max-w-2xl rounded-xl border p-6">
-        <p className="text-sm leading-relaxed text-[var(--admin-muted)]">
+        <p className="text-sm leading-relaxed text-fg-subtle">
           This section is part of the Enterprise Administration rollout. Content and controls will
           appear here in the next delivery slice. Navigation and permissions are wired; no
           configuration changes are available on this page yet.

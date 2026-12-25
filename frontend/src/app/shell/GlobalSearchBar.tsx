@@ -121,8 +121,8 @@ export function GlobalSearchBar({
   };
 
   const panelTone = boardChrome
-    ? 'border-[var(--board-border)] bg-[var(--board-surface)] text-[var(--board-text)]'
-    : 'border-[var(--org-dash-border)] bg-[var(--org-dash-surface)] text-[var(--org-dash-text)]';
+    ? 'border-line bg-surface text-fg'
+    : 'border-line bg-surface text-fg';
 
   return (
     <div className={cn('relative min-w-0 flex-1', className)}>
@@ -190,14 +190,14 @@ export function GlobalSearchBar({
           'h-9 w-full rounded-lg border border-control bg-surface-2/80 pl-9 pr-16 text-sm text-fg outline-none',
           'placeholder:text-fg-subtle focus:border-line-strong focus:bg-surface focus:ring-2 focus:ring-accent/25',
           orgDashboard &&
-            'org-dash-search border-[var(--control-border)] bg-[var(--org-dash-surface)] focus:border-[var(--org-dash-accent)] focus:ring-[color-mix(in_srgb,var(--org-dash-accent)_25%,transparent)]',
+            'org-dash-search border-[var(--control-border)] bg-surface focus:border-accent focus:ring-[color-mix(in_srgb,var(--accent)_25%,transparent)]',
           boardChrome && 'board-search max-sm:pr-3 focus:ring-0',
         )}
       />
       <kbd
         className={cn(
           'pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded border border-line bg-surface px-2 py-0.5 font-mono text-xs text-fg-subtle sm:inline',
-          orgDashboard && 'org-dash-kbd border-[var(--org-dash-border)] bg-[var(--org-dash-bg)]',
+          orgDashboard && 'org-dash-kbd border-line bg-bg',
           boardChrome && 'board-kbd',
         )}
       >
@@ -216,9 +216,7 @@ export function GlobalSearchBar({
                   type="button"
                   className={cn(
                     'flex w-full items-center gap-2 px-3 py-2 text-left text-sm',
-                    boardChrome
-                      ? 'hover:bg-[var(--board-accent-soft)]'
-                      : 'hover:bg-[var(--org-dash-accent-soft)]',
+                    boardChrome ? 'hover:bg-accent-soft' : 'hover:bg-accent-soft',
                   )}
                   onMouseDown={(e) => {
                     e.preventDefault();
@@ -232,7 +230,7 @@ export function GlobalSearchBar({
                   <span
                     className={cn(
                       'font-mono text-xs',
-                      boardChrome ? 'text-[var(--board-muted)]' : 'text-[var(--org-dash-muted)]',
+                      boardChrome ? 'text-fg-subtle' : 'text-fg-subtle',
                     )}
                   >
                     {project.key}

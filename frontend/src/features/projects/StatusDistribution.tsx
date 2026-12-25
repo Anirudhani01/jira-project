@@ -38,7 +38,7 @@ export function StatusDistribution({
   return (
     <Card className="space-y-4 p-5" role="region" aria-labelledby="summary-status-title">
       <div className="space-y-1">
-        <h2 id="summary-status-title" className="text-base font-medium text-fg">
+        <h2 id="summary-status-title" className="text-base font-semibold text-fg">
           Status distribution
         </h2>
         <p className="text-sm text-fg-muted">

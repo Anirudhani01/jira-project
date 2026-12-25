@@ -203,7 +203,9 @@ describe('activity timeline', () => {
     });
     renderApp('/o/acme/issues/WEB-1');
     await screen.findByText('My own comment');
-    const rows = await screen.findAllByRole('listitem');
+    const rows = await within(
+      await screen.findByRole('list', { name: 'Activity timeline' }),
+    ).findAllByRole('listitem');
     const texts = rows.map((row) => row.textContent);
     expect(texts).toHaveLength(4);
     expect(texts[0]).toMatch(/created/);
@@ -258,7 +260,9 @@ describe('activity timeline', () => {
       'GET /orgs/acme/issues/WEB-1/comments': () => json({ items: [], next_cursor: null }),
     });
     renderApp('/o/acme/issues/WEB-1');
-    const rows = await screen.findAllByRole('listitem');
+    const rows = await within(
+      await screen.findByRole('list', { name: 'Activity timeline' }),
+    ).findAllByRole('listitem');
     expect(rows).toHaveLength(3);
     // Readable as a sentence, drawn as chip → chip.
     expect(rows[0]).toHaveTextContent('changed status from To Do to QA Blocked');
@@ -318,7 +322,9 @@ describe('activity timeline', () => {
       'GET /orgs/acme/issues/WEB-1/comments': () => json({ items: [], next_cursor: null }),
     });
     renderApp('/o/acme/issues/WEB-1');
-    const rows = await screen.findAllByRole('listitem');
+    const rows = await within(
+      await screen.findByRole('list', { name: 'Activity timeline' }),
+    ).findAllByRole('listitem');
     expect(rows).toHaveLength(4);
     expect(rows[0]).toHaveTextContent('created this issue Task');
     expect(within(rows[0] as HTMLElement).getByRole('img', { name: 'Task' })).toBeInTheDocument();
@@ -374,7 +380,9 @@ describe('activity timeline', () => {
       'GET /orgs/acme/issues/WEB-1/comments': () => json({ items: [], next_cursor: null }),
     });
     renderApp('/o/acme/issues/WEB-1');
-    const rows = await screen.findAllByRole('listitem');
+    const rows = await within(
+      await screen.findByRole('list', { name: 'Activity timeline' }),
+    ).findAllByRole('listitem');
     expect(rows).toHaveLength(4);
     await waitFor(() => {
       expect(rows[0]).toHaveTextContent('set tester to Ann Example');
@@ -394,7 +402,9 @@ describe('activity timeline', () => {
         json({ items: [{ ...MINE, created_at: SAME }], next_cursor: null }),
     });
     renderApp('/o/acme/issues/WEB-1');
-    const rows = await screen.findAllByRole('listitem');
+    const rows = await within(
+      await screen.findByRole('list', { name: 'Activity timeline' }),
+    ).findAllByRole('listitem');
     expect(rows).toHaveLength(2);
     expect(rows[0]?.textContent).toMatch(/changed status/);
     expect(rows[1]?.textContent).toMatch(/My own comment/);
@@ -423,7 +433,9 @@ describe('activity timeline', () => {
     });
     renderApp('/o/acme/issues/WEB-1');
     await screen.findByText('My own comment');
-    expect(screen.getAllByRole('listitem')).toHaveLength(2); // one activity entry + one comment
+    expect(
+      within(screen.getByRole('list', { name: 'Activity timeline' })).getAllByRole('listitem'),
+    ).toHaveLength(2); // one activity entry + one comment
     expect(screen.queryByRole('button', { name: 'Load more comments' })).not.toBeInTheDocument();
 
     const activityGets = () =>
@@ -441,7 +453,9 @@ describe('activity timeline', () => {
       nextCursor,
     );
 
-    const rows = await screen.findAllByRole('listitem');
+    const rows = await within(
+      await screen.findByRole('list', { name: 'Activity timeline' }),
+    ).findAllByRole('listitem');
     expect(rows).toHaveLength(3);
     // No duplicate of the first activity page's entry; the second page's entry is present
     // exactly once, ordered after the comment (03:00 > 01:00).
@@ -509,6 +523,8 @@ describe('activity timeline', () => {
     });
     // Exactly one row for the comment id, never a stale copy alongside the refetched one.
     expect(screen.queryByText('My own comment')).not.toBeInTheDocument();
-    expect(screen.getAllByRole('listitem')).toHaveLength(2); // the one activity entry + one comment
+    expect(
+      within(screen.getByRole('list', { name: 'Activity timeline' })).getAllByRole('listitem'),
+    ).toHaveLength(2); // the one activity entry + one comment
   });
 });

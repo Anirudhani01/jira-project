@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Outlet, useParams } from 'react-router';
+import { Outlet, useMatch, useParams } from 'react-router';
 
 import { NotFoundPage } from '../../app/pages/NotFoundPage';
 import { PageHeaderLevelContext } from '../../components/ui/pageHeaderLevel';
@@ -17,6 +17,7 @@ export function OrgDashboardLayout() {
   const { org: slug = '' } = useParams();
   const org = useOrg(slug);
   const stats = useOrgDashboardStats(slug);
+  const onProjectsTab = useMatch({ path: '/o/:org', end: true }) !== null;
 
   useEffect(() => {
     if (org.data) rememberOrg(org.data.slug);
@@ -39,7 +40,9 @@ export function OrgDashboardLayout() {
         canInviteMembers={canInvite}
         projectCount={stats.projectsReady ? stats.projectCount : null}
         issueTotal={stats.projectsReady ? stats.issueTotal : null}
+        doneTotal={stats.projectsReady ? stats.doneTotal : null}
         memberCount={stats.membersReady ? stats.memberCount : null}
+        showTotals={onProjectsTab}
       />
       <OrgDashboardTabs orgSlug={org.data.slug} showAudit={showAudit} />
       {/* The organization name above is the page's h1; tab pages title themselves with h2. */}

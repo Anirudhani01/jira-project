@@ -242,7 +242,7 @@ export function OrgMembersPage({
       {canManage ? (
         <>
           <section aria-labelledby="invite-title" className="space-y-3">
-            <h2 id="invite-title" className="text-base font-medium">
+            <h2 id="invite-title" className="text-base font-semibold">
               Invite someone
             </h2>
             <Card className="space-y-3 p-4">
@@ -288,7 +288,7 @@ export function OrgMembersPage({
           </section>
 
           <section aria-labelledby="pending-title" className="space-y-3">
-            <h2 id="pending-title" className="text-base font-medium">
+            <h2 id="pending-title" className="text-base font-semibold">
               Pending invitations
             </h2>
             {pending.length === 0 ? (

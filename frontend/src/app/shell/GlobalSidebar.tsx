@@ -1,9 +1,19 @@
-import { Home, PanelLeftClose, PanelLeftOpen, Plus, SlidersHorizontal, Star } from 'lucide-react';
+import {
+  CircleHelp,
+  Home,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plus,
+  SlidersHorizontal,
+  Star,
+  UserRound,
+} from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router';
 
 import { Avatar } from '../../components/ui/Avatar';
 import { Button, IconButton } from '../../components/ui/Button';
+import { Checkbox } from '../../components/ui/Controls';
 import { DialogContent, Dialog } from '../../components/ui/Overlay';
 import { useSession } from '../../features/auth/api';
 import { useOrg } from '../../features/orgs/api';
@@ -17,6 +27,8 @@ import {
   useTrackRecents,
   type SidebarItem,
 } from './navPrefs';
+import { useShortcuts } from '../shortcuts/ShortcutsProvider';
+
 import { useShell } from './ShellContext';
 import { readSidebarCollapsed, writeSidebarCollapsed } from './storage';
 import { useOrgSlug, useShowGlobalSidebar } from './useOrgShell';
@@ -27,11 +39,15 @@ const LABELS: Record<SidebarItem, string> = {
   projects: 'Projects',
 };
 
+/** Sidebar item: light-blue background with blue icon and text when active, a quiet hover
+ * otherwise. Icons are 16px; labels truncate. */
 function itemClass(isActive: boolean) {
   return cn(
-    'flex items-center gap-3 rounded-md px-3 py-2 text-sm no-underline outline-none',
-    'hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-accent',
-    isActive ? 'bg-accent-soft font-medium text-fg' : 'text-fg-muted',
+    'flex min-h-9 items-center gap-3 rounded-md px-3 py-1.5 text-sm no-underline outline-none transition-colors',
+    'focus-visible:ring-2 focus-visible:ring-accent',
+    isActive
+      ? 'bg-accent-soft font-medium text-accent-on-soft [&_svg]:text-accent-on-soft'
+      : 'text-fg-muted hover:bg-surface-hover hover:text-fg [&_svg]:text-fg-subtle',
   );
 }
 
@@ -46,8 +62,8 @@ function SectionTitle({
 }) {
   if (collapsed) return <hr className="mx-2 my-2 border-line" />;
   return (
-    <div className="mb-1 mt-3 flex items-center justify-between pl-3 pr-1">
-      <p className="text-xs font-medium text-fg-subtle">{children}</p>
+    <div className="mb-1 mt-4 flex items-center justify-between pl-3 pr-1">
+      <p className="text-xs font-semibold text-fg-subtle">{children}</p>
       {action}
     </div>
   );
@@ -73,10 +89,9 @@ function CustomizeDialog({
           {SIDEBAR_ITEMS.filter((item) => item !== 'for-you').map((item) => (
             <li key={item}>
               <label className="flex items-center gap-2 py-1 text-sm">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={!hidden.includes(item)}
-                  onChange={() => {
+                  onCheckedChange={() => {
                     toggle(item);
                   }}
                 />
@@ -117,11 +132,13 @@ function GlobalNav({
   const { hidden } = useHiddenSidebarItems(org);
   const { starred } = useStarred(org);
   const [customizing, setCustomizing] = useState(false);
+  const { openHelp } = useShortcuts();
   const visible = (item: SidebarItem) => !hidden.includes(item);
   const live = (projects.data ?? []).filter((p) => !p.archived);
 
-  const link = (to: string, label: string, icon: ReactNode, end = true) => (
+  const link = (to: string, label: string, icon: ReactNode, end = true, key?: string) => (
     <NavLink
+      key={key}
       to={to}
       end={end}
       className={({ isActive }) => itemClass(isActive)}
@@ -140,6 +157,7 @@ function GlobalNav({
   return (
     <div className="flex h-full flex-col gap-0.5 p-2">
       <nav aria-label="Global" className="flex flex-col gap-0.5">
+        <SectionTitle collapsed={collapsed}>Workspace</SectionTitle>
         {link(`/o/${org}`, 'For you', <Home className="size-4 shrink-0" aria-hidden />)}
 
         {visible('projects') ? (
@@ -171,6 +189,7 @@ function GlobalNav({
                 project.name,
                 <Avatar name={project.name} size="xs" className="rounded-md" />,
                 false,
+                `project-${project.key}`,
               ),
             )}
           </>
@@ -186,14 +205,16 @@ function GlobalNav({
                 link(
                   `/o/${org}/p/${project.key}/board`,
                   project.name,
-                  <Star className="size-4 shrink-0 fill-current text-warning" aria-hidden />,
+                  <Star className="size-4 shrink-0 fill-current !text-warning" aria-hidden />,
                   false,
+                  `starred-${project.key}`,
                 ),
               )
             )}
           </>
         ) : null}
 
+        <SectionTitle collapsed={collapsed}>Settings</SectionTitle>
         {link(
           `/o/${org}/admin`,
           'Administration',
@@ -202,21 +223,41 @@ function GlobalNav({
         )}
       </nav>
       <div className="mt-auto flex flex-col gap-0.5 border-t border-line pt-2">
-        <Button
-          variant="ghost"
-          size="sm"
-          className={cn('justify-start', collapsed && 'px-2')}
+        {link(
+          '/account',
+          'Account settings',
+          <UserRound className="size-4 shrink-0" aria-hidden />,
+        )}
+        <button
+          type="button"
+          className={itemClass(false)}
+          onClick={() => {
+            onNavigate?.();
+            openHelp();
+          }}
+          title={collapsed ? 'Help and shortcuts' : undefined}
+        >
+          <CircleHelp className="size-4 shrink-0" aria-hidden="true" />
+          {collapsed ? (
+            <span className="sr-only">Help and shortcuts</span>
+          ) : (
+            <span className="truncate">Help and shortcuts</span>
+          )}
+        </button>
+        <button
+          type="button"
+          className={itemClass(false)}
           onClick={() => {
             setCustomizing(true);
           }}
         >
-          <SlidersHorizontal className="size-4" aria-hidden="true" />
+          <SlidersHorizontal className="size-4 shrink-0" aria-hidden="true" />
           {collapsed ? (
             <span className="sr-only">Customize sidebar</span>
           ) : (
-            <span>Customize sidebar</span>
+            <span className="truncate">Customize sidebar</span>
           )}
-        </Button>
+        </button>
         {showCollapse ? (
           <IconButton
             label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
@@ -237,7 +278,7 @@ function GlobalNav({
   );
 }
 
-/** Global left navigation (For you, Projects, Starred, Manage). Collapsible with the
+/** Global left navigation (Workspace, Projects, Starred, Settings; account and help below). Collapsible with the
  * button or Ctrl + [ . */
 export function GlobalSidebar() {
   const session = useSession();
@@ -267,7 +308,7 @@ export function GlobalSidebar() {
     <aside
       aria-label="Sidebar"
       className={cn(
-        'sticky top-[57px] hidden h-[calc(100vh-57px)] shrink-0 self-start overflow-y-auto border-r border-line bg-surface lg:block',
+        'sticky top-[57px] hidden h-[calc(100vh-57px)] shrink-0 self-start overflow-y-auto border-r border-line bg-sidebar lg:block',
         collapsed ? 'w-14' : 'w-[240px]',
       )}
     >
@@ -300,7 +341,7 @@ export function MobileGlobalDrawer() {
           setMobileNavOpen(false);
         }}
       />
-      <aside className="relative h-full w-[min(100%,17rem)] border-r border-line bg-surface shadow-lg">
+      <aside className="relative h-full w-[min(100%,17rem)] overflow-y-auto border-r border-line bg-sidebar shadow-lg">
         <GlobalNav
           collapsed={false}
           showCollapse={false}
