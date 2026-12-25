@@ -1,4 +1,4 @@
-import * as ToastPrimitive from '@radix-ui/react-toast';
+import { Toast as ToastPrimitive } from 'radix-ui';
 import { X } from '../icons';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 

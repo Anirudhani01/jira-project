@@ -1,8 +1,10 @@
-import * as DialogPrimitive from '@radix-ui/react-dialog';
-import * as DropdownPrimitive from '@radix-ui/react-dropdown-menu';
-import * as PopoverPrimitive from '@radix-ui/react-popover';
-import * as TabsPrimitive from '@radix-ui/react-tabs';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import {
+  Dialog as DialogPrimitive,
+  DropdownMenu as DropdownPrimitive,
+  Popover as PopoverPrimitive,
+  Tabs as TabsPrimitive,
+  Tooltip as TooltipPrimitive,
+} from 'radix-ui';
 import { Check, X } from '../icons';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
