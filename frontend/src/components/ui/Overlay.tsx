@@ -1,11 +1,12 @@
+// Menus: Animate UI's animated Radix dropdown menu (same parts and props as Radix's).
+import * as DropdownPrimitive from '@animate-ui/react/primitives/radix-ui/dropdown-menu';
 import {
   Dialog as DialogPrimitive,
-  DropdownMenu as DropdownPrimitive,
   Popover as PopoverPrimitive,
   Tabs as TabsPrimitive,
   Tooltip as TooltipPrimitive,
 } from 'radix-ui';
-import { Check, X } from '../icons';
+import { X } from '../icons';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
 import { cn } from '../../lib/cn';
@@ -140,7 +141,18 @@ export function DropdownMenuCheckboxItem({
     >
       <span className="pointer-events-none absolute left-2 flex size-4 items-center justify-center">
         <DropdownPrimitive.ItemIndicator>
-          <Check className="size-4 text-accent" aria-hidden="true" />
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="size-4 text-accent"
+            aria-hidden="true"
+          >
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
         </DropdownPrimitive.ItemIndicator>
       </span>
       {children}
@@ -166,7 +178,18 @@ export function DropdownMenuRadioItem({
     >
       <span className="pointer-events-none absolute left-2 flex size-4 items-center justify-center">
         <DropdownPrimitive.ItemIndicator>
-          <Check className="size-4 text-fg" aria-hidden="true" />
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="size-4 text-fg"
+            aria-hidden="true"
+          >
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
         </DropdownPrimitive.ItemIndicator>
       </span>
       {children}
