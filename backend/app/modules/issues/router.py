@@ -109,11 +109,17 @@ async def list_issues(
     sprint: Annotated[str | None, Query(max_length=36)] = None,
     updated_since: datetime | None = None,
     q: Annotated[str | None, Query(max_length=200)] = None,
+    jql: Annotated[str | None, Query(max_length=2000)] = None,
     sort: SortOrder = "-updated_at",
     cursor: Annotated[str | None, Query(max_length=256)] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
 ) -> IssueListResponse:
-    """Issues of the projects the caller can view, filters combined with AND."""
+    """Issues of the projects the caller can view, filters combined with AND. ``jql`` is a
+    query such as ``status = Done AND assignee = currentUser() ORDER BY updated DESC``;
+    an ``ORDER BY`` in it replaces ``sort``."""
+    compiled = service.compile_jql(jql)
+    if compiled is not None and compiled.sort is not None:
+        sort = compiled.sort  # type: ignore[assignment]
     sprint_id: uuid.UUID | None = None
     backlog_only = False
     if sprint is not None:
@@ -143,6 +149,7 @@ async def list_issues(
                 backlog_only=backlog_only,
                 updated_since=updated_since,
                 q=q.strip() if q and q.strip() else None,
+                jql=compiled.condition if compiled is not None else None,
             ),
             assignee=assignee,
             tester=tester,

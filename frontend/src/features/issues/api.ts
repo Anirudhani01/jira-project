@@ -23,7 +23,8 @@ export const issuesKey = (org: string) => ['org', org.toLowerCase(), 'issues'] a
 const issueKey = (org: string, key: string) => [...issuesKey(org), key.toUpperCase()] as const;
 
 export interface IssueFilters {
-  project: string;
+  /** Omit to search every project the caller can see. */
+  project?: string;
   status_category?: string;
   type?: string;
   priority?: string;
@@ -33,6 +34,8 @@ export interface IssueFilters {
   component?: string;
   sprint?: string;
   q?: string;
+  /** A query such as `status = Done ORDER BY updated DESC`; see JqlBar. */
+  jql?: string;
   sort?: IssueListSort;
 }
 

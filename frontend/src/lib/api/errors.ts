@@ -6,6 +6,8 @@
 export interface FieldError {
   field: string;
   message: string;
+  /** Character offset into a query the server could not parse (JQL errors only). */
+  position?: number;
 }
 
 export interface ProblemDetails {
@@ -65,7 +67,15 @@ function parseFieldErrors(value: unknown): FieldError[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((item: unknown) =>
     isRecord(item) && typeof item.field === 'string' && typeof item.message === 'string'
-      ? [{ field: item.field, message: item.message }]
+      ? [
+          {
+            field: item.field,
+            message: item.message,
+            ...(typeof item.position === 'string' && /^\d+$/.test(item.position)
+              ? { position: Number(item.position) }
+              : {}),
+          },
+        ]
       : [],
   );
 }
