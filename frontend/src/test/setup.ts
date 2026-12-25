@@ -67,5 +67,85 @@ if (typeof globalThis.IntersectionObserver === 'undefined') {
   } as unknown as typeof IntersectionObserver;
 }
 
+// Animate UI draws check marks along SVG paths (SVGGeometryElement), which jsdom lacks.
+if (typeof window !== 'undefined' && !('SVGGeometryElement' in window)) {
+  class SVGGeometryElementStub extends SVGElement {
+    getTotalLength() {
+      return 0;
+    }
+  }
+  Object.defineProperty(window, 'SVGGeometryElement', { value: SVGGeometryElementStub });
+}
+
+// Animate UI glides the list highlight and staggers rows with the Web Animations API, which
+// jsdom lacks: animations finish at once.
+if (typeof Element !== 'undefined' && typeof Element.prototype.animate !== 'function') {
+  Element.prototype.animate = function animate() {
+    const animation = {
+      finished: Promise.resolve() as Promise<unknown>,
+      ready: Promise.resolve(),
+      playState: 'finished',
+      currentTime: 0,
+      onfinish: null,
+      oncancel: null,
+      cancel: () => undefined,
+      finish: () => undefined,
+      play: () => undefined,
+      pause: () => undefined,
+      reverse: () => undefined,
+      commitStyles: () => undefined,
+      persist: () => undefined,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    };
+    animation.finished = Promise.resolve(animation);
+    return animation as unknown as Animation;
+  };
+  Element.prototype.getAnimations = () => [];
+}
+if (typeof globalThis.KeyframeEffect === 'undefined') {
+  globalThis.KeyframeEffect = class {
+    target = null;
+    getKeyframes() {
+      return [];
+    }
+    setKeyframes() {
+      /* no-op */
+    }
+    getTiming() {
+      return {};
+    }
+    updateTiming() {
+      /* no-op */
+    }
+  } as unknown as typeof KeyframeEffect;
+}
+if (typeof globalThis.Animation === 'undefined') {
+  globalThis.Animation = class {
+    finished = Promise.resolve(this);
+    ready = Promise.resolve(this);
+    playState = 'finished';
+    currentTime = 0;
+    effect = null;
+    onfinish = null;
+    oncancel = null;
+    cancel() {
+      /* no-op */
+    }
+    finish() {
+      /* no-op */
+    }
+    play() {
+      /* no-op */
+    }
+    pause() {
+      /* no-op */
+    }
+    commitStyles() {
+      /* no-op */
+    }
+  } as unknown as typeof Animation;
+}
+
 // jsdom does not implement scrollIntoView.
 Element.prototype.scrollIntoView = () => undefined;
