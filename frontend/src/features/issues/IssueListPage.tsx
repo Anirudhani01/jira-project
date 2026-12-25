@@ -1,4 +1,4 @@
-import { Search, X } from 'lucide-react';
+import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 
@@ -24,6 +24,7 @@ import {
 } from './api';
 import { CreateIssueDialog } from './CreateIssueDialog';
 import { IssueListColumnPicker } from './IssueListColumnPicker';
+import { JqlBar, queryProblem } from './JqlBar';
 import { useIssueListColumns } from './issueListColumns';
 import {
   applySavedParams,
@@ -59,6 +60,7 @@ export function IssueListPage() {
   const { org = '', key = '' } = useParams();
   const [search, setSearch] = useSearchParams();
   const [creating, setCreating] = useState(false);
+  const [queryOpen, setQueryOpen] = useState(false);
   const project = useProject(org, key);
   const members = useProjectMembers(org, key);
   const types = useIssueTypes(org);
@@ -67,6 +69,8 @@ export function IssueListPage() {
   const components = useComponents(org, key);
   const sprints = useProjectSprints(org, key);
   const sort = readIssueListSort(search);
+  const jql = search.get('jql') ?? '';
+  const showQuery = queryOpen || jql !== '';
   const filters = Object.fromEntries(FILTERS.map((name) => [name, search.get(name) ?? undefined]));
   const issues = useIssues(org, { project: key.toUpperCase(), ...filters, sort });
   const {
@@ -207,6 +211,17 @@ export function IssueListPage() {
               setSearch(applySavedParams(search, params));
             }}
           />
+          <Button
+            type="button"
+            variant="secondary"
+            aria-pressed={showQuery}
+            onClick={() => {
+              setQueryOpen(!showQuery);
+            }}
+          >
+            <SlidersHorizontal className="size-4" aria-hidden="true" />
+            Query
+          </Button>
           {items.length > 0 ? (
             <IssueListColumnPicker
               visible={columns}
@@ -215,6 +230,18 @@ export function IssueListPage() {
             />
           ) : null}
         </div>
+
+        {showQuery ? (
+          <JqlBar
+            key={jql}
+            value={jql}
+            error={issues.error}
+            autoFocus={queryOpen && jql === ''}
+            onApply={(next) => {
+              setFilter('jql', next);
+            }}
+          />
+        ) : null}
 
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filters">
           {select('status_category', 'Status', [
@@ -294,7 +321,9 @@ export function IssueListPage() {
       </div>
 
       {issues.isPending ? <IssueListSkeleton /> : null}
-      {issues.isError ? <ErrorState error={issues.error} /> : null}
+      {issues.isError && queryProblem(issues.error) === null ? (
+        <ErrorState error={issues.error} />
+      ) : null}
 
       {issues.isSuccess && items.length === 0 && hasFilters ? (
         <UxSearchEmpty

@@ -1,6 +1,7 @@
 import {
   CircleHelp,
   Home,
+  List,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
@@ -159,6 +160,7 @@ function GlobalNav({
       <nav aria-label="Global" className="flex flex-col gap-0.5">
         <SectionTitle collapsed={collapsed}>Workspace</SectionTitle>
         {link(`/o/${org}`, 'For you', <Home className="size-4 shrink-0" aria-hidden />)}
+        {link(`/o/${org}/issues`, 'Issues', <List className="size-4 shrink-0" aria-hidden />)}
 
         {visible('projects') ? (
           <>

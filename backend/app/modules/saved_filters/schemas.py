@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 
 FilterName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
 ParamValue = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+JqlValue = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
 
 
 class FilterParams(BaseModel):
@@ -22,8 +23,10 @@ class FilterParams(BaseModel):
     assignee: ParamValue | None = None
     tester: ParamValue | None = None
     label: ParamValue | None = None
+    component: ParamValue | None = None
     sprint: ParamValue | None = None
     q: ParamValue | None = None
+    jql: JqlValue | None = None
     sort: ParamValue | None = None
 
     def stored(self) -> dict[str, str]:
