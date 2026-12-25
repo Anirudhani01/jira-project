@@ -3,13 +3,16 @@
 One issue at a time. The issue gets the next number of the target project (its old ``KEY-n``
 stays resolvable through ``issue_key_aliases``), a status in the target workflow, and loses
 what is project-scoped: sprint, fix version, parent. Labels are carried over by name
-(created in the target project when missing). The caller needs ``issue.edit`` on the source
+(created in the target project when missing); components are matched by name and dropped when
+the target project has none of that name. The caller needs ``issue.edit`` on the source
 project and ``issue.create`` on the target; the database re-checks write access to both.
 """
 
 import uuid
 from datetime import UTC, datetime
 from typing import Any
+
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.authz.deps import forbidden, not_found
 from app.authz.issues import IssueRef
@@ -53,6 +56,32 @@ def map_status(
         if same_category:
             return uuid.UUID(str(same_category[0].id))
     return initial_status_id
+
+
+async def _detach_labels_and_components(
+    session: AsyncSession, issue_id: uuid.UUID, target_id: uuid.UUID
+) -> tuple[set[uuid.UUID], set[uuid.UUID]]:
+    """Detach the issue's labels and components and return the ids to attach in the target
+    project: labels by name (created when missing), components by name (dropped when missing)."""
+    labels = await repository.list_issue_labels(session, issue_id)
+    await repository.remove_issue_labels(session, issue_id)
+    label_ids: set[uuid.UUID] = set()
+    for label in labels:
+        existing = await repository.find_label_by_name(session, target_id, label.name)
+        if existing is not None:
+            label_ids.add(existing.id)
+            continue
+        new_id = uuid.uuid4()
+        await repository.create_label(session, new_id, target_id, label.name, label.color)
+        label_ids.add(new_id)
+    components = await repository.list_issue_components(session, issue_id)
+    await repository.remove_issue_components(session, issue_id)
+    component_ids: set[uuid.UUID] = set()
+    for component in components:
+        match = await repository.find_component_by_name(session, target_id, component.name)
+        if match is not None:
+            component_ids.add(match.id)
+    return label_ids, component_ids
 
 
 async def relocate_issue(
@@ -110,17 +139,9 @@ async def relocate_issue(
 
         # Project-scoped rows that reference the issue through (org, project, id) FKs.
         await repository.detach_deleted_children(session, project.id, issue.id)
-        labels = await repository.list_issue_labels(session, issue.id)
-        await repository.remove_issue_labels(session, issue.id)
-        target_label_ids: set[uuid.UUID] = set()
-        for label in labels:
-            existing = await repository.find_label_by_name(session, target.id, label.name)
-            if existing is not None:
-                target_label_ids.add(existing.id)
-                continue
-            label_id = uuid.uuid4()
-            await repository.create_label(session, label_id, target.id, label.name, label.color)
-            target_label_ids.add(label_id)
+        target_label_ids, target_component_ids = await _detach_labels_and_components(
+            session, issue.id, target.id
+        )
 
         # Plain values: the session is expired after the DB function, so ORM objects must not
         # be read afterwards.
@@ -145,6 +166,9 @@ async def relocate_issue(
             raise version_conflict()
         await repository.set_issue_labels(
             session, target_id, issue_id, add=target_label_ids, remove=set()
+        )
+        await repository.set_issue_components(
+            session, target_id, issue_id, add=target_component_ids, remove=set()
         )
         await repository.insert_issue_key_alias(session, source_key, old_seq, issue_id)
 

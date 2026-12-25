@@ -34,6 +34,7 @@ import {
   useCreateIssue,
   useIssueSearch,
   useIssueTypes,
+  useComponents,
   useLabels,
   usePriorities,
   type IssueSearchHit,
@@ -72,6 +73,7 @@ export function CreateIssueDialog({
   const priorities = usePriorities(org);
   const members = useProjectMembers(org, project);
   const labels = useLabels(org, project);
+  const components = useComponents(org, project);
   const versions = useVersions(org, project, false);
   const create = useCreateIssue(org, project);
   const policy = useIssueStoryPointsPolicy(org, project);
@@ -86,6 +88,7 @@ export function CreateIssueDialog({
   const [parent, setParent] = useState<IssueSearchHit | null>(null);
   const [parentQuery, setParentQuery] = useState('');
   const [labelIds, setLabelIds] = useState<string[]>([]);
+  const [componentIds, setComponentIds] = useState<string[]>([]);
   const [fixVersionId, setFixVersionId] = useState<string | null>(null);
   const [points, setPoints] = useState('');
   const [another, setAnother] = useState(false);
@@ -197,6 +200,7 @@ export function CreateIssueDialog({
           ...(testerId ? { tester_id: testerId } : {}),
           ...(parent ? { parent_id: parent.id } : {}),
           ...(labelIds.length ? { label_ids: labelIds } : {}),
+          ...(componentIds.length ? { component_ids: componentIds } : {}),
           ...(fixVersionId ? { fix_version_id: fixVersionId } : {}),
           ...(showStoryPointsField && points.trim() !== '' ? { story_points: Number(points) } : {}),
         },
@@ -381,6 +385,17 @@ export function CreateIssueDialog({
                 }))}
                 value={labelIds}
                 onChange={setLabelIds}
+              />
+            ) : null}
+            {(components.data ?? []).length > 0 ? (
+              <Combobox
+                label="Components"
+                multiple
+                placeholder="None"
+                searchPlaceholder="Search components…"
+                options={(components.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
+                value={componentIds}
+                onChange={setComponentIds}
               />
             ) : null}
             {(versions.data ?? []).length > 0 ? (

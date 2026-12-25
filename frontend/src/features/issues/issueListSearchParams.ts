@@ -7,6 +7,7 @@ export const ISSUE_LIST_FILTER_KEYS = [
   'assignee',
   'tester',
   'label',
+  'component',
   'sprint',
 ] as const;
 

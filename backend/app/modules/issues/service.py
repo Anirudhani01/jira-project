@@ -45,12 +45,15 @@ from app.modules.identity.directory import visible_users
 from app.modules.issues import rank as ranking
 from app.modules.issues import repository, story_points_policy
 from app.modules.issues.list_sort import decode_list_cursor, encode_list_cursor
-from app.modules.issues.models import Issue, Label
+from app.modules.issues.models import Component, Issue, Label
 from app.modules.issues.repository import IssueFilter, NewIssue
 from app.modules.issues.schemas import (
     ActivityResponse,
     ApplyTransitionRequest,
     ChildrenResponse,
+    ComponentListResponse,
+    ComponentRef,
+    ComponentResponse,
     CreateIssueRequest,
     EpicListResponse,
     EpicResponse,
@@ -64,6 +67,7 @@ from app.modules.issues.schemas import (
     StatusRef,
     TransitionRef,
     TypeRef,
+    UpdateComponentRequest,
     UpdateIssueRequest,
     UserRef,
     VersionRef,
@@ -113,6 +117,7 @@ def _response(
     users: dict[uuid.UUID, Any],
     labels_by_issue: dict[uuid.UUID, list[Label]],
     parents: dict[uuid.UUID, Any],
+    components_by_issue: dict[uuid.UUID, list[Component]],
 ) -> IssueResponse:
     issue = row.Issue
     parent_ref = None
@@ -148,6 +153,10 @@ def _response(
             LabelRef(id=label.id, name=label.name, color=label.color)
             for label in labels_by_issue.get(issue.id, [])
         ],
+        components=[
+            ComponentRef(id=component.id, name=component.name)
+            for component in components_by_issue.get(issue.id, [])
+        ],
         version=issue.version,
         created_at=issue.created_at,
         updated_at=issue.updated_at,
@@ -162,9 +171,12 @@ async def issue_responses(session: AsyncSession, rows: list[Any]) -> list[IssueR
     )
     users = await visible_users(session, sorted(ids))
     labels_by_issue = await repository.list_issue_labels_bulk(session, [r.Issue.id for r in rows])
+    components_by_issue = await repository.list_issue_components_bulk(
+        session, [r.Issue.id for r in rows]
+    )
     parent_ids = sorted({r.Issue.parent_id for r in rows if r.Issue.parent_id})
     parents = await repository.find_issue_refs(session, parent_ids)
-    return [_response(r, users, labels_by_issue, parents) for r in rows]
+    return [_response(r, users, labels_by_issue, parents, components_by_issue) for r in rows]
 
 
 async def _issue_response(session: AsyncSession, issue_id: uuid.UUID) -> IssueResponse:
@@ -327,6 +339,15 @@ async def _person_changes(
     return changes
 
 
+async def _validate_components(
+    session: AsyncSession, project_id: uuid.UUID, component_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, Component]:
+    all_components = {c.id: c for c in await repository.list_components(session, project_id)}
+    if any(component_id not in all_components for component_id in component_ids):
+        raise invalid_field("component_ids", "invalid_component", "Unknown component.")
+    return all_components
+
+
 async def _validate_labels(
     session: AsyncSession, project_id: uuid.UUID, label_ids: list[uuid.UUID]
 ) -> dict[uuid.UUID, Label]:
@@ -420,6 +441,8 @@ async def create_issue(
                 await _validate_fix_version(session, project, body.fix_version_id)
             if body.label_ids:
                 await _validate_labels(session, project.id, body.label_ids)
+            if body.component_ids:
+                await _validate_components(session, project.id, body.component_ids)
             await repository.lock_workflow_row(session, project.workflow_id)
             status_id = await repository.initial_status(session, project.workflow_id)
             await _validate_new_story_points(session, project, body.story_points)
@@ -447,6 +470,10 @@ async def create_issue(
             if body.label_ids:
                 await repository.set_issue_labels(
                     session, project.id, issue_id, add=set(body.label_ids), remove=set()
+                )
+            if body.component_ids:
+                await repository.set_issue_components(
+                    session, project.id, issue_id, add=set(body.component_ids), remove=set()
                 )
             await repository.add_activity(
                 session,
@@ -748,6 +775,28 @@ async def _label_change(
     return add, remove, old_refs, new_refs
 
 
+async def _component_change(
+    session: AsyncSession, project: Project, issue: Any, body: UpdateIssueRequest
+) -> tuple[set[uuid.UUID], set[uuid.UUID], list[Any], list[Any]] | None:
+    """Like ``_label_change`` for ``component_ids``."""
+    if "component_ids" not in body.model_fields_set:
+        return None
+    requested = set(body.component_ids or [])
+    all_components = await _validate_components(session, project.id, sorted(requested))
+    current = await repository.list_issue_components(session, issue.id)
+    current_ids = {component.id for component in current}
+    if requested == current_ids:
+        return None
+    old_refs = [{"id": str(c.id), "name": c.name} for c in sorted(current, key=lambda c: c.name)]
+    new_refs = [
+        {"id": str(component_id), "name": all_components[component_id].name}
+        for component_id in sorted(
+            requested, key=lambda component_id: all_components[component_id].name
+        )
+    ]
+    return requested - current_ids, current_ids - requested, old_refs, new_refs
+
+
 async def update_issue(
     services: IdentityServices, ref: IssueRef, body: UpdateIssueRequest, expected_version: int
 ) -> IssueResponse:
@@ -762,7 +811,8 @@ async def update_issue(
             raise version_conflict()
         changes = await _changes(session, project, current.permissions, issue, body)
         labels = await _label_change(session, project, issue, body)
-        if changes or labels is not None:
+        components = await _component_change(session, project, issue, body)
+        if changes or labels is not None or components is not None:
             values = {column: new for column, new, _, _, _ in changes}
             if (
                 await repository.update_if_version(session, issue.id, issue.version, **values)
@@ -773,6 +823,11 @@ async def update_issue(
                 add, remove, _, _ = labels
                 await repository.set_issue_labels(
                     session, project.id, issue.id, add=add, remove=remove
+                )
+            if components is not None:
+                add_c, remove_c, _, _ = components
+                await repository.set_issue_components(
+                    session, project.id, issue.id, add=add_c, remove=remove_c
                 )
             entries = [
                 {
@@ -793,6 +848,17 @@ async def update_issue(
                         "field": "labels",
                         "old_value": old_refs,
                         "new_value": new_refs,
+                    }
+                )
+            if components is not None:
+                _, _, old_components, new_components = components
+                entries.append(
+                    {
+                        "issue_id": issue.id,
+                        "action": "updated",
+                        "field": "components",
+                        "old_value": old_components,
+                        "new_value": new_components,
                     }
                 )
             await repository.add_activity(session, entries)
@@ -1271,3 +1337,177 @@ async def delete_label(
     ):
         if not await repository.delete_label(session, project.id, label_id):
             raise not_found()
+
+
+# ------------------------------------------------------------------------- components
+def component_name_taken() -> AppError:
+    return AppError(
+        409,
+        "component_name_taken",
+        "This component name is already used in the project.",
+        errors=[{"field": "body.name", "message": "is already used"}],
+    )
+
+
+async def _component_response(
+    session: AsyncSession, component: Component, users: dict[uuid.UUID, Any]
+) -> ComponentResponse:
+    return ComponentResponse(
+        id=component.id,
+        name=component.name,
+        description=component.description,
+        lead=_user(users, component.lead_id),
+        issue_count=await repository.count_component_issues(session, component.id),
+    )
+
+
+async def _validate_component_lead(
+    session: AsyncSession, project: Project, lead_id: uuid.UUID
+) -> None:
+    await _validate_assignee(
+        session, project, lead_id, field="lead_id", code="invalid_lead", role_name="lead"
+    )
+
+
+async def list_components(
+    services: IdentityServices, access: ProjectAccess
+) -> ComponentListResponse:
+    async with project_transaction(services, access, Permission.PROJECT_VIEW) as (
+        session,
+        project,
+        _,
+    ):
+        components = await repository.list_components(session, project.id)
+        users = await visible_users(
+            session, sorted({c.lead_id for c in components if c.lead_id is not None})
+        )
+        return ComponentListResponse(
+            items=[await _component_response(session, c, users) for c in components]
+        )
+
+
+async def create_component(
+    services: IdentityServices,
+    access: ProjectAccess,
+    client: ClientInfo,
+    *,
+    name: str,
+    description: str | None,
+    lead_id: uuid.UUID | None,
+) -> ComponentResponse:
+    component_id = uuid.uuid4()
+    try:
+        async with project_transaction(services, access, Permission.PROJECT_MANAGE) as (
+            session,
+            project,
+            current,
+        ):
+            _writable(project)
+            if lead_id is not None:
+                await _validate_component_lead(session, project, lead_id)
+            await repository.create_component(
+                session,
+                component_id,
+                project.id,
+                name=name,
+                description=description or None,
+                lead_id=lead_id,
+            )
+            await audit.record(
+                session,
+                "project.component.created",
+                client,
+                actor_user_id=current.org.user_id,
+                target_type="project",
+                target_id=str(project.id),
+                metadata={"project": project.key, "name": name},
+            )
+            component = await repository.find_component(session, project.id, component_id)
+            assert component is not None  # noqa: S101
+            users = await visible_users(session, [lead_id] if lead_id else [])
+            return await _component_response(session, component, users)
+    except IntegrityError as error:
+        if "uq_components_project_id_name" in str(error.orig):
+            raise component_name_taken() from None
+        raise
+
+
+async def update_component(
+    services: IdentityServices,
+    access: ProjectAccess,
+    client: ClientInfo,
+    component_id: uuid.UUID,
+    body: UpdateComponentRequest,
+) -> ComponentResponse:
+    try:
+        async with project_transaction(services, access, Permission.PROJECT_MANAGE) as (
+            session,
+            project,
+            current,
+        ):
+            _writable(project)
+            component = await repository.find_component(session, project.id, component_id)
+            if component is None:
+                raise not_found()
+            current_name, project_id = component.name, project.id  # plain values: rows expire
+            values: dict[str, Any] = {}
+            if "name" in body.model_fields_set and body.name is not None:
+                values["name"] = body.name
+            if "description" in body.model_fields_set:
+                values["description"] = body.description or None
+            if "lead_id" in body.model_fields_set:
+                if body.lead_id is not None:
+                    await _validate_component_lead(session, project, body.lead_id)
+                values["lead_id"] = body.lead_id
+            if values:
+                await repository.update_component(session, project.id, component_id, values)
+                await audit.record(
+                    session,
+                    "project.component.updated",
+                    client,
+                    actor_user_id=current.org.user_id,
+                    target_type="project",
+                    target_id=str(project.id),
+                    metadata={
+                        "project": project.key,
+                        "name": values.get("name", current_name),
+                        "fields": ",".join(sorted(values)),
+                    },
+                )
+            session.expire_all()
+            fresh = await repository.find_component(session, project_id, component_id)
+            assert fresh is not None  # noqa: S101
+            users = await visible_users(session, [fresh.lead_id] if fresh.lead_id else [])
+            return await _component_response(session, fresh, users)
+    except IntegrityError as error:
+        if "uq_components_project_id_name" in str(error.orig):
+            raise component_name_taken() from None
+        raise
+
+
+async def delete_component(
+    services: IdentityServices,
+    access: ProjectAccess,
+    client: ClientInfo,
+    component_id: uuid.UUID,
+) -> None:
+    async with project_transaction(services, access, Permission.PROJECT_MANAGE) as (
+        session,
+        project,
+        current,
+    ):
+        _writable(project)
+        component = await repository.find_component(session, project.id, component_id)
+        if component is None:
+            raise not_found()
+        name = component.name
+        await repository.delete_component(session, project.id, component_id)
+        await audit.record(
+            session,
+            "project.component.deleted",
+            client,
+            actor_user_id=current.org.user_id,
+            target_type="project",
+            target_id=str(project.id),
+            metadata={"project": project.key, "name": name},
+        )

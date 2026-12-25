@@ -25,6 +25,7 @@ function issue(key: string, sprint: Issue['sprint'] = null, version = 1): Issue 
     assignee: null,
     parent: null,
     labels: [],
+    components: [],
     sprint,
     story_points: null,
     fix_version: null,

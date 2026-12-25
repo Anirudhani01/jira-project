@@ -40,6 +40,7 @@ class CreateIssueRequest(_Request):
     tester_id: uuid.UUID | None = None
     parent_id: uuid.UUID | None = None
     label_ids: list[uuid.UUID] | None = None
+    component_ids: list[uuid.UUID] | None = None
     story_points: StoryPoints | None = None
     fix_version_id: uuid.UUID | None = None
 
@@ -56,6 +57,7 @@ class UpdateIssueRequest(_Request):
     reporter_id: uuid.UUID | None = None
     parent_id: uuid.UUID | None = None
     label_ids: list[uuid.UUID] | None = None
+    component_ids: list[uuid.UUID] | None = None
     story_points: StoryPoints | None = None  # send null to clear
     fix_version_id: uuid.UUID | None = None  # send null to clear
 
@@ -107,6 +109,11 @@ class LabelRef(BaseModel):
     color: str
 
 
+class ComponentRef(BaseModel):
+    id: uuid.UUID
+    name: str
+
+
 class IssueResponse(BaseModel):
     id: uuid.UUID
     key: str
@@ -125,6 +132,8 @@ class IssueResponse(BaseModel):
     fix_version: VersionRef | None
     story_points: int | None
     labels: list[LabelRef]
+    # Defaulted so clients written before components existed keep working.
+    components: list[ComponentRef] = []
     version: int
     created_at: datetime
     updated_at: datetime
@@ -273,3 +282,35 @@ class LabelResponse(BaseModel):
 
 class LabelListResponse(BaseModel):
     items: list[LabelResponse]
+
+
+ComponentName = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)
+]
+ComponentDescription = Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)]
+
+
+class CreateComponentRequest(_Request):
+    name: ComponentName
+    description: ComponentDescription | None = None
+    lead_id: uuid.UUID | None = None
+
+
+class UpdateComponentRequest(_Request):
+    """Only the fields sent change; send ``null`` to clear the description or the lead."""
+
+    name: ComponentName | None = None
+    description: ComponentDescription | None = None
+    lead_id: uuid.UUID | None = None
+
+
+class ComponentResponse(BaseModel):
+    id: uuid.UUID
+    name: str
+    description: str | None
+    lead: UserRef | None
+    issue_count: int
+
+
+class ComponentListResponse(BaseModel):
+    items: list[ComponentResponse]

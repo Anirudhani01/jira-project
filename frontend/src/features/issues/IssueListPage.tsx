@@ -14,7 +14,14 @@ import { ErrorState } from '../../components/ui/States';
 import { ApiError } from '../../lib/api/errors';
 import { useProject, useProjectMembers } from '../projects/api';
 
-import { useIssues, useIssueTypes, useLabels, usePriorities, useProjectSprints } from './api';
+import {
+  useComponents,
+  useIssues,
+  useIssueTypes,
+  useLabels,
+  usePriorities,
+  useProjectSprints,
+} from './api';
 import { CreateIssueDialog } from './CreateIssueDialog';
 import { IssueListColumnPicker } from './IssueListColumnPicker';
 import { useIssueListColumns } from './issueListColumns';
@@ -57,6 +64,7 @@ export function IssueListPage() {
   const types = useIssueTypes(org);
   const priorities = usePriorities(org);
   const labels = useLabels(org, key);
+  const components = useComponents(org, key);
   const sprints = useProjectSprints(org, key);
   const sort = readIssueListSort(search);
   const filters = Object.fromEntries(FILTERS.map((name) => [name, search.get(name) ?? undefined]));
@@ -237,6 +245,13 @@ export function IssueListPage() {
             'Label',
             (labels.data ?? []).map((l) => ({ value: l.id, label: l.name })),
           )}
+          {(components.data ?? []).length > 0
+            ? select(
+                'component',
+                'Component',
+                (components.data ?? []).map((c) => ({ value: c.id, label: c.name })),
+              )
+            : null}
           {select('sprint', 'Sprint', [
             { value: 'backlog', label: 'Backlog only' },
             ...(sprints.data ?? []).map((s) => ({ value: s.id, label: s.name })),

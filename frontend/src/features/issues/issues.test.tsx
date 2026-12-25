@@ -36,6 +36,7 @@ const ISSUE = {
   assignee: null,
   parent: null,
   labels: [],
+  components: [],
   version: 3,
   created_at: '2026-10-28T00:00:00Z',
   updated_at: '2026-10-28T00:00:00Z',
@@ -47,6 +48,7 @@ const CONFIG = {
   'GET /orgs/acme/priorities': () => json({ items: [HIGH, MEDIUM] }),
   'GET /orgs/acme/projects/WEB/members': () => json({ items: [] }),
   'GET /orgs/acme/projects/WEB/labels': () => json({ items: [] }),
+  'GET /orgs/acme/projects/WEB/components': () => json({ items: [] }),
   'GET /orgs/acme/projects/WEB/sprints': () => json({ items: [] }),
 };
 
@@ -426,6 +428,7 @@ describe('issue detail: M7 (transitions, assignee, labels)', () => {
       ...CONFIG,
       'GET /orgs/acme/projects/WEB': () => json(ADMIN_PROJECT),
       'GET /orgs/acme/projects/WEB/labels': () => json({ items: [BUG] }),
+      'GET /orgs/acme/projects/WEB/components': () => json({ items: [] }),
       'GET /orgs/acme/issues/WEB-1': () => json(ISSUE),
       'GET /orgs/acme/issues/WEB-1/activity': () => json({ items: [], next_cursor: null }),
       'GET /orgs/acme/issues/WEB-1/transitions': () => json({ items: [] }),

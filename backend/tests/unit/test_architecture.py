@@ -62,6 +62,9 @@ ALLOWED_TABLES = frozenset(
         # M7
         "labels",
         "issue_labels",
+        # components
+        "components",
+        "issue_components",
         # M8
         "comments",
         # M10

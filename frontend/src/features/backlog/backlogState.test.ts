@@ -23,6 +23,7 @@ function issue(key: string, category: string, extra: Partial<Issue> = {}): Issue
     assignee: null,
     parent: null,
     labels: [],
+    components: [],
     sprint: null,
     story_points: null,
     fix_version: null,

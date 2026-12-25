@@ -3,6 +3,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { apiFetch } from '../../lib/api/client';
 import type {
   ChildrenList,
+  Component,
   Issue,
   IssueActivityList,
   IssueList,
@@ -29,6 +30,7 @@ export interface IssueFilters {
   assignee?: string;
   tester?: string;
   label?: string;
+  component?: string;
   sprint?: string;
   q?: string;
   sort?: IssueListSort;
@@ -103,6 +105,7 @@ export interface NewIssue {
   tester_id?: string | null;
   parent_id?: string | null;
   label_ids?: string[];
+  component_ids?: string[];
   story_points?: number | null;
   fix_version_id?: string | null;
 }
@@ -133,6 +136,7 @@ export type IssueChanges = Partial<
     | 'tester_id'
     | 'parent_id'
     | 'label_ids'
+    | 'component_ids'
     | 'story_points'
     | 'fix_version_id'
   >
@@ -255,6 +259,65 @@ export function useCreateLabel(org: string, project: string) {
       });
     },
   });
+}
+
+const componentsKey = (org: string, project: string) =>
+  ['org', org.toLowerCase(), 'projects', project.toUpperCase(), 'components'] as const;
+
+export function useComponents(org: string, project: string) {
+  return useQuery({
+    queryKey: componentsKey(org, project),
+    queryFn: () =>
+      apiFetch<{ items: Component[] }>(`${projectPath(org, project)}/components`).then(
+        (r) => r.items,
+      ),
+  });
+}
+
+export interface ComponentInput {
+  name: string;
+  description?: string | null;
+  lead_id?: string | null;
+}
+
+/** Create, edit and delete share one invalidation: the list also carries each issue count. */
+function useComponentMutation<TVars>(
+  org: string,
+  project: string,
+  request: (vars: TVars) => Promise<unknown>,
+) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: request,
+    onSettled: async () => {
+      await queryClient.invalidateQueries({ queryKey: componentsKey(org, project) });
+      await queryClient.invalidateQueries({ queryKey: [...issuesKey(org), 'list'] });
+    },
+  });
+}
+
+export function useCreateComponent(org: string, project: string) {
+  return useComponentMutation(org, project, (body: ComponentInput) =>
+    apiFetch<Component>(`${projectPath(org, project)}/components`, { method: 'POST', json: body }),
+  );
+}
+
+export function useUpdateComponent(org: string, project: string) {
+  return useComponentMutation(
+    org,
+    project,
+    ({ id, changes }: { id: string; changes: Partial<ComponentInput> }) =>
+      apiFetch<Component>(`${projectPath(org, project)}/components/${id}`, {
+        method: 'PATCH',
+        json: changes,
+      }),
+  );
+}
+
+export function useDeleteComponent(org: string, project: string) {
+  return useComponentMutation(org, project, (id: string) =>
+    apiFetch<null>(`${projectPath(org, project)}/components/${id}`, { method: 'DELETE' }),
+  );
 }
 
 export interface IssueSearchHit {

@@ -24,10 +24,19 @@ import {
 import { BoardColumnsEditor } from './BoardColumnsEditor';
 import { ProjectMembersSection } from './ProjectMembersSection';
 import { ProjectKeyRename } from './ProjectKeyRename';
+import { ProjectComponentsSection } from './ProjectComponentsSection';
 import { ProjectEstimatesSection } from './ProjectEstimatesSection';
 import { ProjectWorkflowSection } from './ProjectWorkflowSection';
 
-const TABS = ['details', 'estimates', 'members', 'columns', 'workflow', 'danger'] as const;
+const TABS = [
+  'details',
+  'estimates',
+  'members',
+  'components',
+  'columns',
+  'workflow',
+  'danger',
+] as const;
 type Tab = (typeof TABS)[number];
 
 /** Project settings as tabs: details, members, board columns, workflow, danger zone. */
@@ -105,6 +114,7 @@ export function ProjectPage() {
           <TabsTrigger value="details">Details</TabsTrigger>
           <TabsTrigger value="estimates">Estimates</TabsTrigger>
           <TabsTrigger value="members">Members</TabsTrigger>
+          <TabsTrigger value="components">Components</TabsTrigger>
           <TabsTrigger value="columns">Board columns</TabsTrigger>
           <TabsTrigger value="workflow">Workflow</TabsTrigger>
           <TabsTrigger value="danger">Danger zone</TabsTrigger>
@@ -144,6 +154,16 @@ export function ProjectPage() {
             onRemove={(userId) => {
               removeMember.mutate(userId, { onSuccess: () => void members.refetch() });
             }}
+          />
+        </TabsContent>
+
+        <TabsContent value="components" className="pt-4">
+          <ProjectComponentsSection
+            org={org}
+            project={p.key}
+            members={members.data ?? []}
+            canManage={canManage}
+            archived={p.archived}
           />
         </TabsContent>
 

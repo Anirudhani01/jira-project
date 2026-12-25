@@ -41,6 +41,8 @@ TENANT_TABLES = (
     "idempotency_keys",
     "labels",
     "issue_labels",
+    "components",
+    "issue_components",
     "comments",
 )
 

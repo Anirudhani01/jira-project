@@ -71,6 +71,8 @@ M7_PATHS = {
     "/api/v1/orgs/{org_slug}/issues/{issue_key}/transitions",
     "/api/v1/orgs/{org_slug}/projects/{project_key}/labels",
     "/api/v1/orgs/{org_slug}/projects/{project_key}/labels/{label_id}",
+    "/api/v1/orgs/{org_slug}/projects/{project_key}/components",
+    "/api/v1/orgs/{org_slug}/projects/{project_key}/components/{component_id}",
 }
 M8_PATHS = {
     "/api/v1/orgs/{org_slug}/issues/{issue_key}/comments",

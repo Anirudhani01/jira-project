@@ -637,11 +637,13 @@ async def remove_member_effects(session: AsyncSession, user_id: uuid.UUID) -> No
     from app.modules.issues.repository import (  # noqa: PLC0415
         add_activity,
         unassign_member,
+        unlead_member,
         untest_member,
     )
     from app.modules.projects.repository import remove_user_from_all_projects  # noqa: PLC0415
 
     await remove_user_from_all_projects(session, user_id)
+    await unlead_member(session, user_id)
     unassigned = await unassign_member(session, user_id)
     await add_activity(
         session,

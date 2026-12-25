@@ -916,6 +916,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_slug}/projects/{project_key}/components": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Components */
+        get: operations["list_components_api_v1_orgs__org_slug__projects__project_key__components_get"];
+        put?: never;
+        /** Create Component */
+        post: operations["create_component_api_v1_orgs__org_slug__projects__project_key__components_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_slug}/projects/{project_key}/components/{component_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Component */
+        delete: operations["delete_component_api_v1_orgs__org_slug__projects__project_key__components__component_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Component */
+        patch: operations["update_component_api_v1_orgs__org_slug__projects__project_key__components__component_id__patch"];
+        trace?: never;
+    };
     "/api/v1/orgs/{org_slug}/projects/{project_key}/epics": {
         parameters: {
             query?: never;
@@ -1721,10 +1757,49 @@ export interface components {
             moved_issues: number;
             sprint: components["schemas"]["SprintResponse"];
         };
+        /** ComponentListResponse */
+        ComponentListResponse: {
+            /** Items */
+            items: components["schemas"]["ComponentResponse"][];
+        };
+        /** ComponentRef */
+        ComponentRef: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** ComponentResponse */
+        ComponentResponse: {
+            /** Description */
+            description: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Issue Count */
+            issue_count: number;
+            lead: components["schemas"]["UserRef"] | null;
+            /** Name */
+            name: string;
+        };
         /** CreateCommentRequest */
         CreateCommentRequest: {
             /** Body */
             body: string;
+        };
+        /** CreateComponentRequest */
+        CreateComponentRequest: {
+            /** Description */
+            description?: string | null;
+            /** Lead Id */
+            lead_id?: string | null;
+            /** Name */
+            name: string;
         };
         /** CreateInvitationRequest */
         CreateInvitationRequest: {
@@ -1740,6 +1815,8 @@ export interface components {
         CreateIssueRequest: {
             /** Assignee Id */
             assignee_id?: string | null;
+            /** Component Ids */
+            component_ids?: string[] | null;
             /** Description */
             description?: string | null;
             /** Fix Version Id */
@@ -1937,6 +2014,11 @@ export interface components {
         /** IssueResponse */
         IssueResponse: {
             assignee: components["schemas"]["UserRef"] | null;
+            /**
+             * Components
+             * @default []
+             */
+            components: components["schemas"]["ComponentRef"][];
             /**
              * Created At
              * Format: date-time
@@ -2811,12 +2893,26 @@ export interface components {
             body: string;
         };
         /**
+         * UpdateComponentRequest
+         * @description Only the fields sent change; send ``null`` to clear the description or the lead.
+         */
+        UpdateComponentRequest: {
+            /** Description */
+            description?: string | null;
+            /** Lead Id */
+            lead_id?: string | null;
+            /** Name */
+            name?: string | null;
+        };
+        /**
          * UpdateIssueRequest
          * @description Status changes go through the transitions endpoints, not here.
          */
         UpdateIssueRequest: {
             /** Assignee Id */
             assignee_id?: string | null;
+            /** Component Ids */
+            component_ids?: string[] | null;
             /** Description */
             description?: string | null;
             /** Fix Version Id */
@@ -3945,6 +4041,7 @@ export interface operations {
                 assignee?: string | null;
                 tester?: string | null;
                 label?: string | null;
+                component?: string | null;
                 sprint?: string | null;
                 updated_since?: string | null;
                 q?: string | null;
@@ -5013,6 +5110,142 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BoardResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_components_api_v1_orgs__org_slug__projects__project_key__components_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_key: string;
+                org_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComponentListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_component_api_v1_orgs__org_slug__projects__project_key__components_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_key: string;
+                org_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateComponentRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComponentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_component_api_v1_orgs__org_slug__projects__project_key__components__component_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                component_id: string;
+                project_key: string;
+                org_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_component_api_v1_orgs__org_slug__projects__project_key__components__component_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                component_id: string;
+                project_key: string;
+                org_slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateComponentRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComponentResponse"];
                 };
             };
             /** @description Validation Error */
