@@ -58,6 +58,7 @@ function issue(key: string, extra: Partial<Issue> = {}): Issue {
     assignee: null,
     parent: null,
     labels: [],
+    components: [],
     sprint: { id: SPRINT.id, name: SPRINT.name, state: 'active' },
     story_points: null,
     fix_version: null,

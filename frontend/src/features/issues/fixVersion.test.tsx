@@ -22,6 +22,7 @@ function issue(fixVersion: Issue['fix_version']): Issue {
     assignee: null,
     parent: null,
     labels: [],
+    components: [],
     sprint: null,
     story_points: null,
     fix_version: fixVersion,

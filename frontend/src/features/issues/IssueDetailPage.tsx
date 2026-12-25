@@ -35,6 +35,7 @@ import { FixVersionField } from './FixVersionField';
 import { StoryPointsField } from './StoryPointsField';
 import { IssueActivitySection } from './IssueActivitySection';
 import { IssueChildrenSection } from './IssueChildrenSection';
+import { IssueComponentsField } from './IssueComponentsField';
 import { MoveIssueDialog } from './MoveIssueDialog';
 import { IssueDescriptionSection } from './IssueDescriptionSection';
 import { useProject, useProjectMembers } from '../projects/api';
@@ -652,6 +653,13 @@ function IssueView({
                 {orgFormat.formatRelativeTime(issue.updated_at)}
               </time>
             </SidebarField>
+            <IssueComponentsField
+              org={org}
+              issue={issue}
+              canEdit={canEdit && editing === null && labelDraft === null}
+              online={online}
+              offlineHint={OFFLINE_SAVE_HINT}
+            />
             <div className="space-y-3 border-t border-line px-2 pb-1 pt-3">
               <div className="flex items-center justify-between gap-2">
                 <h2 id="labels-title" className="text-sm font-medium text-fg">

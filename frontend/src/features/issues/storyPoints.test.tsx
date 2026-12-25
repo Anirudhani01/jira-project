@@ -44,6 +44,7 @@ function issue(points: number | null): Issue {
     assignee: null,
     parent: null,
     labels: [],
+    components: [],
     sprint: null,
     story_points: points,
     fix_version: null,

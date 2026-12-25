@@ -24,6 +24,7 @@ const BASE_ISSUE: Issue = {
   assignee: null,
   parent: null,
   labels: [],
+  components: [],
   fix_version: null,
   sprint: null,
   story_points: null,

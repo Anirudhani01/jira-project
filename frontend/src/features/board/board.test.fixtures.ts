@@ -23,6 +23,7 @@ export function card(
     assignee: null,
     parent: null,
     labels: [],
+    components: [],
     sprint: null,
     story_points: null,
     fix_version: null,

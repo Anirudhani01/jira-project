@@ -46,6 +46,7 @@ vi.mock('./api', () => ({
     data: [{ id: 'p1', name: 'Medium', is_active: true }],
   }),
   useLabels: () => ({ data: [] }),
+  useComponents: () => ({ data: [] }),
   useIssueSearch: () => ({ data: searchState.hits, isFetching: false }),
 }));
 

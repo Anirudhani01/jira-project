@@ -30,9 +30,11 @@ from sqlalchemy.orm import aliased
 from app.db.tenant import require_org_context
 from app.modules.issues.list_sort import keyset_condition, list_order
 from app.modules.issues.models import (
+    Component,
     IdempotencyKey,
     Issue,
     IssueActivity,
+    IssueComponent,
     IssueKeyAlias,
     IssueLabel,
     Label,
@@ -694,6 +696,7 @@ class IssueFilter:
     tester: uuid.UUID | None = None
     no_tester: bool = False
     label_id: uuid.UUID | None = None
+    component_id: uuid.UUID | None = None
     sprint_id: uuid.UUID | None = None
     backlog_only: bool = False
     updated_since: datetime | None = None
@@ -770,6 +773,24 @@ def _person_condition(
     return None
 
 
+def _attachment_conditions(filters: IssueFilter) -> list[ColumnElement[bool]]:
+    """Issues carrying a given label and/or component."""
+    conditions: list[ColumnElement[bool]] = []
+    if filters.label_id is not None:
+        conditions.append(
+            Issue.id.in_(select(IssueLabel.issue_id).where(IssueLabel.label_id == filters.label_id))
+        )
+    if filters.component_id is not None:
+        conditions.append(
+            Issue.id.in_(
+                select(IssueComponent.issue_id).where(
+                    IssueComponent.component_id == filters.component_id
+                )
+            )
+        )
+    return conditions
+
+
 def _filter_conditions(filters: IssueFilter) -> list[ColumnElement[bool]]:
     conditions: list[ColumnElement[bool]] = []
     if filters.project_id is not None:
@@ -792,10 +813,7 @@ def _filter_conditions(filters: IssueFilter) -> list[ColumnElement[bool]]:
         conditions.append(Issue.updated_at >= filters.updated_since)
     if filters.q:
         conditions.append(_search_condition(filters.q))
-    if filters.label_id is not None:
-        conditions.append(
-            Issue.id.in_(select(IssueLabel.issue_id).where(IssueLabel.label_id == filters.label_id))
-        )
+    conditions += _attachment_conditions(filters)
     if filters.backlog_only:
         conditions.append(Issue.sprint_id.is_(None))
     elif filters.sprint_id is not None:
@@ -987,6 +1005,191 @@ async def set_issue_labels(
                 for label_id in add
             ],
         )
+
+
+# -------------------------------------------------------------------------- components
+async def create_component(
+    session: AsyncSession,
+    component_id: uuid.UUID,
+    project_id: uuid.UUID,
+    *,
+    name: str,
+    description: str | None,
+    lead_id: uuid.UUID | None,
+) -> None:
+    context = require_org_context(session)
+    await session.execute(
+        insert(Component).values(
+            id=component_id,
+            org_id=context.org_id,
+            project_id=project_id,
+            name=name,
+            description=description,
+            lead_id=lead_id,
+        )
+    )
+
+
+async def list_components(session: AsyncSession, project_id: uuid.UUID) -> list[Component]:
+    require_org_context(session)
+    return list(
+        (
+            await session.execute(
+                select(Component).where(Component.project_id == project_id).order_by(Component.name)
+            )
+        ).scalars()
+    )
+
+
+async def find_component(
+    session: AsyncSession, project_id: uuid.UUID, component_id: uuid.UUID
+) -> Component | None:
+    context = require_org_context(session)
+    return (
+        await session.execute(
+            select(Component).where(
+                Component.org_id == context.org_id,
+                Component.project_id == project_id,
+                Component.id == component_id,
+            )
+        )
+    ).scalar_one_or_none()
+
+
+async def find_component_by_name(
+    session: AsyncSession, project_id: uuid.UUID, name: str
+) -> Component | None:
+    context = require_org_context(session)
+    return (
+        await session.execute(
+            select(Component).where(
+                Component.org_id == context.org_id,
+                Component.project_id == project_id,
+                Component.name == name,
+            )
+        )
+    ).scalar_one_or_none()
+
+
+async def update_component(
+    session: AsyncSession, project_id: uuid.UUID, component_id: uuid.UUID, values: dict[str, Any]
+) -> None:
+    context = require_org_context(session)
+    await session.execute(
+        update(Component)
+        .where(
+            Component.org_id == context.org_id,
+            Component.project_id == project_id,
+            Component.id == component_id,
+        )
+        .values(**values)
+    )
+
+
+async def delete_component(
+    session: AsyncSession, project_id: uuid.UUID, component_id: uuid.UUID
+) -> bool:
+    context = require_org_context(session)
+    result = await session.execute(
+        delete(Component).where(
+            Component.org_id == context.org_id,
+            Component.project_id == project_id,
+            Component.id == component_id,
+        )
+    )
+    return bool(result.rowcount)  # type: ignore[attr-defined]
+
+
+async def count_component_issues(session: AsyncSession, component_id: uuid.UUID) -> int:
+    require_org_context(session)
+    return int(
+        (
+            await session.execute(
+                select(func.count())
+                .select_from(IssueComponent)
+                .where(IssueComponent.component_id == component_id)
+            )
+        ).scalar_one()
+    )
+
+
+async def list_issue_components(session: AsyncSession, issue_id: uuid.UUID) -> list[Component]:
+    require_org_context(session)
+    return list(
+        (
+            await session.execute(
+                select(Component)
+                .join(IssueComponent, IssueComponent.component_id == Component.id)
+                .where(IssueComponent.issue_id == issue_id)
+                .order_by(Component.name)
+            )
+        ).scalars()
+    )
+
+
+async def list_issue_components_bulk(
+    session: AsyncSession, issue_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, list[Component]]:
+    if not issue_ids:
+        return {}
+    require_org_context(session)
+    rows = (
+        await session.execute(
+            select(IssueComponent.issue_id, Component)
+            .join(Component, Component.id == IssueComponent.component_id)
+            .where(IssueComponent.issue_id.in_(issue_ids))
+            .order_by(Component.name)
+        )
+    ).all()
+    grouped: dict[uuid.UUID, list[Component]] = {}
+    for issue_id, component in rows:
+        grouped.setdefault(issue_id, []).append(component)
+    return grouped
+
+
+async def set_issue_components(
+    session: AsyncSession,
+    project_id: uuid.UUID,
+    issue_id: uuid.UUID,
+    *,
+    add: set[uuid.UUID],
+    remove: set[uuid.UUID],
+) -> None:
+    context = require_org_context(session)
+    if remove:
+        await session.execute(
+            delete(IssueComponent).where(
+                IssueComponent.issue_id == issue_id, IssueComponent.component_id.in_(remove)
+            )
+        )
+    if add:
+        await session.execute(
+            insert(IssueComponent),
+            [
+                {
+                    "org_id": context.org_id,
+                    "project_id": project_id,
+                    "issue_id": issue_id,
+                    "component_id": component_id,
+                }
+                for component_id in add
+            ],
+        )
+
+
+async def remove_issue_components(session: AsyncSession, issue_id: uuid.UUID) -> None:
+    require_org_context(session)
+    await session.execute(delete(IssueComponent).where(IssueComponent.issue_id == issue_id))
+
+
+async def unlead_member(session: AsyncSession, user_id: uuid.UUID) -> None:
+    """Org-member removal effect: the member stops leading any component."""
+    context = require_org_context(session)
+    await session.execute(
+        update(Component)
+        .where(Component.org_id == context.org_id, Component.lead_id == user_id)
+        .values(lead_id=None)
+    )
 
 
 # --------------------------------------------------------------------------- relocation

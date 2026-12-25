@@ -269,6 +269,82 @@ class Label(Base):
     )
 
 
+class Component(Base):
+    """Per-project component definitions. Mirrors migration 0030."""
+
+    __tablename__ = "components"
+    __table_args__ = (
+        CheckConstraint(
+            "name = btrim(name) AND char_length(name) BETWEEN 1 AND 100", name="name_valid"
+        ),
+        CheckConstraint(
+            "description IS NULL OR char_length(description) <= 1000", name="description_valid"
+        ),
+        _fk(
+            "fk_components_org_id_projects",
+            ["org_id", "project_id"],
+            "projects",
+            ["org_id", "id"],
+            ondelete="CASCADE",
+        ),
+        _fk(
+            "fk_components_org_id_lead_id_org_memberships",
+            ["org_id", "lead_id"],
+            "org_memberships",
+            ["org_id", "user_id"],
+        ),
+        UniqueConstraint("org_id", "id"),
+        UniqueConstraint("org_id", "project_id", "id"),
+        UniqueConstraint("project_id", "name"),
+        _NO_RETURNING,
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()")
+    )
+    org_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    project_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    name: Mapped[str] = mapped_column(CITEXT)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    lead_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=text("now()")
+    )
+
+
+class IssueComponent(Base):
+    """An issue/component attachment. Mirrors migration 0030."""
+
+    __tablename__ = "issue_components"
+    __table_args__ = (
+        _fk(
+            "fk_issue_components_org_id_issues",
+            ["org_id", "project_id", "issue_id"],
+            "issues",
+            ["org_id", "project_id", "id"],
+            ondelete="CASCADE",
+        ),
+        _fk(
+            "fk_issue_components_org_id_components",
+            ["org_id", "project_id", "component_id"],
+            "components",
+            ["org_id", "project_id", "id"],
+            ondelete="CASCADE",
+        ),
+        PrimaryKeyConstraint("issue_id", "component_id", name="pk_issue_components"),
+        Index("ix_issue_components_project_id_component_id", "project_id", "component_id"),
+        _NO_RETURNING,
+    )
+
+    org_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    project_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    issue_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    component_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=text("now()")
+    )
+
+
 class IssueLabel(Base):
     """An issue/label attachment (M7). Mirrors migration 0008 (plan R3.3 row 16)."""
 

@@ -22,6 +22,9 @@ from app.modules.issues.schemas import (
     BulkIssueRequest,
     BulkIssueResponse,
     ChildrenResponse,
+    ComponentListResponse,
+    ComponentResponse,
+    CreateComponentRequest,
     CreateIssueRequest,
     CreateLabelRequest,
     EpicListResponse,
@@ -34,6 +37,7 @@ from app.modules.issues.schemas import (
     SortOrder,
     StatusCategory,
     TransitionListResponse,
+    UpdateComponentRequest,
     UpdateIssueRequest,
 )
 
@@ -101,6 +105,7 @@ async def list_issues(
     assignee: Annotated[str | None, Query(max_length=36)] = None,
     tester: Annotated[str | None, Query(max_length=36)] = None,
     label: Annotated[uuid.UUID | None, Query()] = None,
+    component: Annotated[uuid.UUID | None, Query()] = None,
     sprint: Annotated[str | None, Query(max_length=36)] = None,
     updated_since: datetime | None = None,
     q: Annotated[str | None, Query(max_length=200)] = None,
@@ -133,6 +138,7 @@ async def list_issues(
                 type_id=type_id,
                 priority_id=priority_id,
                 label_id=label,
+                component_id=component,
                 sprint_id=sprint_id,
                 backlog_only=backlog_only,
                 updated_since=updated_since,
@@ -335,4 +341,57 @@ async def delete_label(
     label_id: uuid.UUID, access: ManageProjectLabels, services: Services
 ) -> Response:
     await service.delete_label(services, access, label_id=label_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/projects/{project_key}/components", response_model=ComponentListResponse)
+async def list_components(access: ViewProjectLabels, services: Services) -> ComponentListResponse:
+    return await service.list_components(services, access)
+
+
+@router.post(
+    "/projects/{project_key}/components",
+    status_code=status.HTTP_201_CREATED,
+    response_model=ComponentResponse,
+    dependencies=[CsrfProtected],
+)
+async def create_component(
+    body: CreateComponentRequest, access: ManageProjectLabels, services: Services, request: Request
+) -> ComponentResponse:
+    return await service.create_component(
+        services,
+        access,
+        client_info(request),
+        name=body.name,
+        description=body.description,
+        lead_id=body.lead_id,
+    )
+
+
+@router.patch(
+    "/projects/{project_key}/components/{component_id}",
+    response_model=ComponentResponse,
+    dependencies=[CsrfProtected],
+)
+async def update_component(
+    component_id: uuid.UUID,
+    body: UpdateComponentRequest,
+    access: ManageProjectLabels,
+    services: Services,
+    request: Request,
+) -> ComponentResponse:
+    return await service.update_component(
+        services, access, client_info(request), component_id, body
+    )
+
+
+@router.delete(
+    "/projects/{project_key}/components/{component_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[CsrfProtected],
+)
+async def delete_component(
+    component_id: uuid.UUID, access: ManageProjectLabels, services: Services, request: Request
+) -> Response:
+    await service.delete_component(services, access, client_info(request), component_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
